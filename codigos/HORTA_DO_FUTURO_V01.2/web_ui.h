@@ -889,12 +889,9 @@ pH Correção: Estável (0.0ml)</div>
 <script>
 const $ = id => document.getElementById(id);
 
-const ESPECIES_PADRAO_KEYS = ["ALFACE","MANJERICÃO","RÚCULA","MORANGO"];
+const ESPECIES_PADRAO_KEYS = ["ALFACE"];
 const ESPECIES_BASE = {
-  "ALFACE":     { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.8, temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:16, volume_litros:10.0 },
-  "MANJERICÃO": { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.6, temp_ar_min:20, temp_ar_max:30, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:16, volume_litros:10.0 },
-  "RÚCULA":     { ph_min:6.0, ph_max:6.8, ec_min:0.8, ec_max:1.4, temp_ar_min:16, temp_ar_max:24, temp_agua_min:18, temp_agua_max:24, umidade_min:50, umidade_max:75, fotoperiodo:16, volume_litros:10.0 },
-  "MORANGO":    { ph_min:5.5, ph_max:6.2, ec_min:1.2, ec_max:2.0, temp_ar_min:16, temp_ar_max:25, temp_agua_min:18, temp_agua_max:23, umidade_min:55, umidade_max:75, fotoperiodo:14, volume_litros:10.0 }
+  "ALFACE": { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.8, temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:16, volume_litros:10.0 }
 };
 
 let cultivosSalvos = {

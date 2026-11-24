@@ -52,7 +52,7 @@ Todos os módulos residem em `codigos/HORTA_DO_FUTURO_V01.2/`:
 | `HORTA_DO_FUTURO_V01.2.ino` | `setup()` e `loop()` não-bloqueante: atende Wi-Fi, touchscreen, Serial JSON e ciclo periódico de 2 s |
 | `config.h` | Mapa central de GPIOs, constantes padrão, calibração do touch e configurações Wi-Fi/AP |
 | `dados.h` / `dados.cpp` | Estruturas globais (`Planta`, `Ambiente`, `Solucao`, `Alertas`, `Atuadores`), flags de saúde de sensores (`dhtOnline`, `ds18Online`) e histórico circular |
-| `cultivo.h` | Perfis padrão de fábrica (`ALFACE`, `MANJERICÃO`, `RÚCULA`, `MORANGO`) e carregamento por nome/índice |
+| `cultivo.h` | Perfil padrão de fábrica (`ALFACE`) e alternância de fase de crescimento (`MUDA / VEGETATIVO / FLORAÇÃO`) |
 | `rtc.h` | Driver I2C do `DS3231` com incremento automático de `diaCultivo` à meia-noite e fallback por `millis()` |
 | `sensor_temperatura.h` | Leitura do `DHT22` e `DS18B20` com filtro de faixa válida e detecção de sensor offline após 3 falhas consecutivas |
 | `sensor_nivel.h` | Leitura da boia magnética (`INPUT_PULLUP`) com debounce de 3 amostras consecutivas contra marolas |
@@ -73,7 +73,7 @@ Localizado em `simulador/`:
 
 - `main.py`: ponto de entrada da aplicação desktop;
 - `modelo/configuracao.py`: modelo de configuração da cultura, fases (`MUDA`, `VEGETATIVO`, `FLORACAO`) e volume do reservatório;
-- `modelo/banco_cultivos.py`: banco padrão unificado (`ALFACE`, `MANJERICÃO`, `RÚCULA`, `MORANGO`);
+- `modelo/banco_cultivos.py`: cultura padrão de fábrica (`ALFACE`), extensível por cadastro customizado em JSON;
 - `modelo/horta.py`: simulação físico-biológica DWC, cálculo de dosagem nutricional por volume, automação com histerese e diagnóstico unificado;
 - `interface/janela_principal.py`: interface gráfica escura em `CustomTkinter` com 6 abas (Dashboard, Sincronia Real vs. Gêmeo, Calibração & Atuadores, Cultivo & Nutrição, Gráficos & Logs CSV, Configurações & Diagnóstico de Hardware), comunicação USB Serial em thread dedicada e persistência local em JSON (`cultivos_salvos.json` e `culturas_customizadas.json`).
 

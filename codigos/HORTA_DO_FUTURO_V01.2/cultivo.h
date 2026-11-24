@@ -19,89 +19,44 @@ Planta alface = {
     10.0
 };
 
-Planta manjericao = {
-    "MANJERICAO",
-    "VEGETATIVO",
-    5.5, 6.5,
-    1.0, 1.6,
-    20.0, 30.0,
-    18.0, 26.0,
-    50.0, 80.0,
-    16,
-    6, 0,
-    15, 45,
-    10.0
-};
-
-Planta rucula = {
-    "RUCULA",
-    "VEGETATIVO",
-    6.0, 6.8,
-    0.8, 1.4,
-    16.0, 24.0,
-    18.0, 24.0,
-    50.0, 75.0,
-    16,
-    6, 0,
-    15, 45,
-    10.0
-};
-
-Planta morango = {
-    "MORANGO",
-    "FLORACAO",
-    5.5, 6.2,
-    1.2, 2.0,
-    16.0, 25.0,
-    18.0, 23.0,
-    55.0, 75.0,
-    14,
-    6, 0,
-    15, 45,
-    10.0
-};
-
 void carregarAlface() {
     cultivoAtual = alface;
-}
-
-void carregarManjericao() {
-    cultivoAtual = manjericao;
-}
-
-void carregarRucula() {
-    cultivoAtual = rucula;
-}
-
-void carregarMorango() {
-    cultivoAtual = morango;
 }
 
 bool carregarCultivoPorNome(const String& nome) {
     String n = nome;
     n.toUpperCase();
     if (n.indexOf("ALFACE") >= 0) { carregarAlface(); return true; }
-    if (n.indexOf("MANJERIC") >= 0) { carregarManjericao(); return true; }
-    if (n.indexOf("RUCUL") >= 0) { carregarRucula(); return true; }
-    if (n.indexOf("MORANG") >= 0) { carregarMorango(); return true; }
     return false;
 }
 
-void alternarCultivoPadrao() {
-    if (cultivoAtual.nome.indexOf("ALFACE") >= 0) {
-        carregarManjericao();
-    } else if (cultivoAtual.nome.indexOf("MANJERIC") >= 0) {
-        carregarRucula();
-    } else if (cultivoAtual.nome.indexOf("RUCUL") >= 0) {
-        carregarMorango();
+// Alterna a fase de crescimento (MUDA -> VEGETATIVO -> FLORACAO) preservando a cultura ativa
+void alternarFaseCultivo() {
+    if (cultivoAtual.fase == "MUDA") {
+        cultivoAtual.fase = "VEGETATIVO";
+        cultivoAtual.horasLuz = 16;
+        cultivoAtual.ecMin = 1.0; cultivoAtual.ecMax = 1.8;
+        cultivoAtual.umidadeMin = 50.0; cultivoAtual.umidadeMax = 80.0;
+    } else if (cultivoAtual.fase == "VEGETATIVO") {
+        cultivoAtual.fase = "FLORACAO";
+        cultivoAtual.horasLuz = 12;
+        cultivoAtual.ecMin = 1.4; cultivoAtual.ecMax = 2.2;
+        cultivoAtual.umidadeMin = 50.0; cultivoAtual.umidadeMax = 70.0;
     } else {
-        carregarAlface();
+        cultivoAtual.fase = "MUDA";
+        cultivoAtual.horasLuz = 14;
+        cultivoAtual.ecMin = 0.6; cultivoAtual.ecMax = 1.0;
+        cultivoAtual.umidadeMin = 65.0; cultivoAtual.umidadeMax = 85.0;
     }
+}
+
+void alternarCultivoPadrao() {
+    alternarFaseCultivo();
 }
 
 void iniciarCultivo() {
     carregarAlface();
-    Serial.println("Cultivo selecionado: ALFACE");
+    Serial.println("Cultivo padrao carregado: ALFACE (outras culturas podem ser cadastradas no App/Gemeo).");
 }
 
 #endif
