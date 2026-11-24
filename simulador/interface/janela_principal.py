@@ -1046,11 +1046,14 @@ class JanelaPrincipal(ctk.CTk):
         self.segmented_fase.set(valor_escolhido)
         
         if nova_fase == "MUDA":
-            cfg.fotoperiodo_horas = 18.0; cfg.ec_min = 0.8; cfg.ec_max = 1.2
+            cfg.fotoperiodo_horas = 14.0; cfg.ec_min = 0.6; cfg.ec_max = 1.0
+            cfg.umidade_ar_min = 65.0; cfg.umidade_ar_max = 85.0
         elif nova_fase == "FLORACAO":
-            cfg.fotoperiodo_horas = 12.0; cfg.ec_min = 1.8; cfg.ec_max = 2.5
+            cfg.fotoperiodo_horas = 12.0; cfg.ec_min = 1.4; cfg.ec_max = 2.2
+            cfg.umidade_ar_min = 50.0; cfg.umidade_ar_max = 70.0
         else:
-            cfg.fotoperiodo_horas = 16.0; cfg.ec_min = 1.2; cfg.ec_max = 1.8
+            cfg.fotoperiodo_horas = 16.0; cfg.ec_min = 1.0; cfg.ec_max = 1.8
+            cfg.umidade_ar_min = 50.0; cfg.umidade_ar_max = 80.0
 
         self.atualizar_resumos_visuais()
         self.horta.diagnosticar()

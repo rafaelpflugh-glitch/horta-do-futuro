@@ -70,8 +70,8 @@ O grande diferencial da versão V2.0 é a **sincronização bidirecional em trê
 | Cultura | pH Ideal | EC Ideal (mS/cm) | Temp. Ar (°C) | Temp. Água (°C) | Umidade (%) | Fotoperíodo |
 |---|---|---|---|---|---|---|
 | **ALFACE** | 5,5 – 6,5 | 1,0 – 1,8 | 18,0 – 26,0 | 18,0 – 26,0 | 50 – 80 | 16 h/dia |
-| **MANJERICÃO** | 5,5 – 6,8 | 1,0 – 2,0 | 20,0 – 30,0 | 18,0 – 26,0 | 50 – 75 | 14 h/dia |
-| **RÚCULA** | 6,0 – 7,0 | 1,2 – 1,8 | 16,0 – 24,0 | 16,0 – 24,0 | 50 – 75 | 16 h/dia |
-| **MORANGO** | 5,5 – 6,2 | 1,4 – 2,2 | 16,0 – 25,0 | 16,0 – 22,0 | 60 – 75 | 14 h/dia |
+| **MANJERICÃO** | 5,5 – 6,5 | 1,0 – 1,6 | 20,0 – 30,0 | 18,0 – 26,0 | 50 – 80 | 16 h/dia |
+| **RÚCULA** | 6,0 – 6,8 | 0,8 – 1,4 | 16,0 – 24,0 | 18,0 – 24,0 | 50 – 75 | 16 h/dia |
+| **MORANGO** | 5,5 – 6,2 | 1,2 – 2,0 | 16,0 – 25,0 | 18,0 – 23,0 | 55 – 75 | 14 h/dia |
 
 > **Extensibilidade:** No Web App e no Gêmeo Digital Python o usuário pode cadastrar ilimitadas culturas personalizadas informando todos os 10 limites biológicos (mín/máx de pH, EC, Temp. Ar, Temp. Água e Umidade), fotoperíodo e volume do reservatório, além de excluí-las quando desejar. Ao clicar em **SINCRONIZAR**, a receita completa é gravada imediatamente na memória NVS do ESP32.

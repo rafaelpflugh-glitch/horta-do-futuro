@@ -25,7 +25,7 @@ CULTURAS_PADRAO = {
         temperatura_agua_max=26.0,
         umidade_ar_min=50.0,
         umidade_ar_max=80.0,
-        fotoperiodo_horas=18.0,
+        fotoperiodo_horas=16.0,
         inicio_luz_hora=6,
         inicio_luz_minuto=0
     ),

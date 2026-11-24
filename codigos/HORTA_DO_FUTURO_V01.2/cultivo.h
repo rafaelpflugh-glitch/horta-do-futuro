@@ -13,7 +13,7 @@ Planta alface = {
     18.0, 26.0,
     18.0, 26.0,
     50.0, 80.0,
-    18,
+    16,
     6, 0,
     15, 45,
     10.0
@@ -88,8 +88,12 @@ bool carregarCultivoPorNome(const String& nome) {
 }
 
 void alternarCultivoPadrao() {
-    if (cultivoAtual.nome.indexOf("ALFACE") >= 0 || cultivoAtual.nome.indexOf("Alface") >= 0) {
+    if (cultivoAtual.nome.indexOf("ALFACE") >= 0) {
         carregarManjericao();
+    } else if (cultivoAtual.nome.indexOf("MANJERIC") >= 0) {
+        carregarRucula();
+    } else if (cultivoAtual.nome.indexOf("RUCUL") >= 0) {
+        carregarMorango();
     } else {
         carregarAlface();
     }
