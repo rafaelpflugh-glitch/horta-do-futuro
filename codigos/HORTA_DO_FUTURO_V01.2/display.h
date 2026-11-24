@@ -47,11 +47,17 @@ int graficoSelecionado = 0; // 0 = Temp Ar, 1 = Umidade, 2 = pH, 3 = EC
 
 // Protótipos externos e internos
 void enviarTelemetriaJSON();
+void salvarConfigNVS();
 void atualizarDisplayCompleto();
 void atualizarValoresDisplay();
 void desenharNavBar();
 void renderizarSplash();
-void renderizarGraficoZoom();
+void renderizarGraficoZoom(bool completo = true);
+
+// Cache de modos para evitar redesenho desnecessário dos botões na tela Controle
+int cacheModoLuz = -1;
+int cacheModoExaustor = -1;
+int cacheModoBomba = -1;
 
 //=================================================
 // FUNÇÕES DE DESENHO AUXILIARES
@@ -126,44 +132,60 @@ void executarAnimacaoInicializacao() {
 }
 
 //=================================================
-// 1. TELA HOME (DASHBOARD)
+// 1. TELA HOME (DASHBOARD — ZERO FLICKER)
 //=================================================
-void desenharConteudoHome() {
+void desenharConteudoHome(bool completo = false) {
+    tft.setTextDatum(TL_DATUM);
+    tft.setTextPadding(84);
     tft.setTextColor(COR_SUBTEXTO, COR_BG);
-    tft.drawString(obterHora() + "  ", 230, 8, 2);
+    tft.drawString(obterHora(), 230, 8, 2);
 
-    // Card Cultura (Toque alterna Alface / Manjericão)
-    tft.fillRoundRect(12, 38, 145, 35, 6, COR_CARD);
-    tft.drawRoundRect(12, 38, 145, 35, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("CULTURA:", 20, 44, 1);
+    // Card Cultura (Toque alterna entre culturas padrão)
+    if (completo) {
+        tft.fillRoundRect(12, 38, 145, 35, 6, COR_CARD);
+        tft.drawRoundRect(12, 38, 145, 35, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("CULTURA:", 20, 44, 1);
+    }
+    tft.setTextPadding(76);
     tft.setTextColor(COR_VERDE, COR_CARD);
     tft.drawString(cultivoAtual.nome.substring(0, 10), 75, 44, 1);
+    tft.setTextPadding(130);
     tft.setTextColor(COR_AZUL, COR_CARD);
     tft.drawString("Fase: " + cultivoAtual.fase.substring(0, 10), 20, 58, 1);
 
     // Card Saúde Biológica
-    tft.fillRoundRect(12, 78, 145, 120, 6, COR_CARD);
-    tft.drawRoundRect(12, 78, 145, 120, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("SAUDE BIOLOGICA", 22, 88, 1);
+    if (completo) {
+        tft.fillRoundRect(12, 78, 145, 120, 6, COR_CARD);
+        tft.drawRoundRect(12, 78, 145, 120, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("SAUDE BIOLOGICA", 22, 88, 1);
+        tft.drawRoundRect(22, 120, 125, 10, 4, COR_BORDA);
+    }
     
-    uint16_t corSaude = (saudeCultivo > 75) ? COR_VERDE : (saudeCultivo > 40 ? COR_AVISO : COR_ALERTA);
-    tft.drawRoundRect(22, 120, 125, 10, 4, COR_BORDA);
+    uint16_t corSaude = (saudeCultivo >= 70) ? COR_VERDE : (saudeCultivo >= 50 ? COR_AVISO : COR_ALERTA);
     int larguraPreenchimento = map(constrain(saudeCultivo, 0, 100), 0, 100, 0, 121);
-    tft.fillRoundRect(24, 122, larguraPreenchimento, 6, 2, corSaude);
+    if (larguraPreenchimento > 0) tft.fillRect(24, 122, larguraPreenchimento, 6, corSaude);
+    if (larguraPreenchimento < 121) tft.fillRect(24 + larguraPreenchimento, 122, 121 - larguraPreenchimento, 6, COR_CARD);
     
     tft.setTextDatum(MC_DATUM);
+    tft.setTextPadding(110);
     tft.setTextColor(corSaude, COR_CARD);
     tft.drawString(String(saudeCultivo) + "%", 84, 158, 4);
     tft.setTextDatum(TL_DATUM);
 
     // Card Estado da Bancada
-    tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
-    tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("ESTADO BANCADA", 177, 46, 1);
+    if (completo) {
+        tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
+        tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("ESTADO BANCADA", 177, 46, 1);
+    }
     
+    tft.setTextPadding(126);
     tft.setTextColor(COR_TEXTO, COR_CARD);
     tft.drawString("Ar: " + String(ambiente.temperaturaAr, 1) + "C | " + String(ambiente.umidadeAr, 0) + "%", 177, 68, 1);
     tft.drawString("Agua: " + String(solucao.temperaturaAgua, 1) + "C", 177, 88, 1);
@@ -174,6 +196,7 @@ void desenharConteudoHome() {
     tft.drawString("Fan: " + String(atuadores.ventilador ? "LIGADO" : "DESLIG"), 177, 150, 1);
     tft.setTextColor(solucao.nivelOK ? COR_VERDE : COR_ALERTA, COR_CARD);
     tft.drawString("DWC: " + String(solucao.nivelOK ? "NIVEL OK" : "NIVEL BAIXO"), 177, 170, 1);
+    tft.setTextPadding(0);
 }
 
 void renderizarHome() {
@@ -181,37 +204,45 @@ void renderizarHome() {
     tft.setTextColor(COR_AZUL, COR_BG);
     tft.drawString("HORTA DO FUTURO", 12, 8, 2);
     tft.drawFastHLine(10, 28, 300, COR_BORDA);
-    desenharConteudoHome();
+    desenharConteudoHome(true);
     desenharNavBar();
 }
 
 //=================================================
-// 2. TELA CLIMA (ATMOSFERA)
+// 2. TELA CLIMA (ATMOSFERA — ZERO FLICKER)
 //=================================================
-void desenharConteudoClima() {
-    tft.fillRoundRect(12, 38, 145, 160, 6, COR_CARD);
-    tft.drawRoundRect(12, 38, 145, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("TEMP AR [ZOOM]", 22, 48, 1);
+void desenharConteudoClima(bool completo = false) {
+    if (completo) {
+        tft.fillRoundRect(12, 38, 145, 160, 6, COR_CARD);
+        tft.drawRoundRect(12, 38, 145, 160, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("TEMP AR [ZOOM]", 22, 48, 1);
+        tft.setTextColor(COR_AZUL, COR_CARD);
+        tft.drawString("Toque p/ grafico", 22, 168, 1);
+
+        tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
+        tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("UMIDADE [ZOOM]", 177, 48, 1);
+        tft.setTextColor(COR_AZUL, COR_CARD);
+        tft.drawString("Toque p/ grafico", 177, 168, 1);
+    }
+
     uint16_t corTemp = (alertas.temperaturaBaixa || alertas.temperaturaAlta) ? COR_ALERTA : COR_TEXTO;
+    tft.setTextPadding(128);
     tft.setTextColor(corTemp, COR_CARD);
     tft.drawString(String(ambiente.temperaturaAr, 1) + " C", 22, 88, 4);
     tft.setTextColor(COR_SUBTEXTO, COR_CARD);
     tft.drawString("Meta: " + String(cultivoAtual.temperaturaMin, 0) + "-" + String(cultivoAtual.temperaturaMax, 0) + "C", 22, 140, 1);
-    tft.setTextColor(COR_AZUL, COR_CARD);
-    tft.drawString("Toque p/ grafico", 22, 168, 1);
 
-    tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
-    tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("UMIDADE [ZOOM]", 177, 48, 1);
     uint16_t corUmid = (alertas.umidadeBaixa || alertas.umidadeAlta) ? COR_AVISO : COR_TEXTO;
+    tft.setTextPadding(124);
     tft.setTextColor(corUmid, COR_CARD);
     tft.drawString(String(ambiente.umidadeAr, 0) + " %", 177, 88, 4);
     tft.setTextColor(COR_SUBTEXTO, COR_CARD);
     tft.drawString("Meta: " + String(cultivoAtual.umidadeMin, 0) + "-" + String(cultivoAtual.umidadeMax, 0) + "%", 177, 140, 1);
-    tft.setTextColor(COR_AZUL, COR_CARD);
-    tft.drawString("Toque p/ grafico", 177, 168, 1);
+    tft.setTextPadding(0);
 }
 
 void renderizarClima() {
@@ -219,28 +250,38 @@ void renderizarClima() {
     tft.setTextColor(COR_AZUL, COR_BG);
     tft.drawString("MONITORAMENTO CLIMATICO", 12, 8, 2);
     tft.drawFastHLine(10, 28, 300, COR_BORDA);
-    desenharConteudoClima();
+    desenharConteudoClima(true);
     desenharNavBar();
 }
 
 //=================================================
-// 3. TELA DWC (RESERVATÓRIO E SOLUÇÃO)
+// 3. TELA DWC (RESERVATÓRIO E SOLUÇÃO — ZERO FLICKER)
 //=================================================
-void desenharConteudoDWC() {
-    tft.fillRoundRect(12, 38, 95, 160, 6, COR_CARD);
-    tft.drawRoundRect(12, 38, 95, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("NIVEL DWC", 20, 48, 1);
+void desenharConteudoDWC(bool completo = false) {
+    if (completo) {
+        tft.fillRoundRect(12, 38, 95, 160, 6, COR_CARD);
+        tft.drawRoundRect(12, 38, 95, 160, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("NIVEL DWC", 20, 48, 1);
+
+        tft.fillRoundRect(113, 38, 95, 160, 6, COR_CARD);
+        tft.drawRoundRect(113, 38, 95, 160, 6, COR_BORDA);
+        tft.drawString("TEMP AGUA", 121, 48, 1);
+
+        tft.fillRoundRect(214, 38, 94, 160, 6, COR_CARD);
+        tft.drawRoundRect(214, 38, 94, 160, 6, COR_BORDA);
+        tft.drawString("NUTRI [ZOOM]", 220, 48, 1);
+        tft.drawString("Toque p/ zoom", 220, 165, 1);
+    }
+
+    tft.setTextPadding(82);
     tft.setTextColor(solucao.nivelOK ? COR_VERDE : COR_ALERTA, COR_CARD);
     tft.drawString(solucao.nivelOK ? "OK" : "BAIXO", 20, 85, 2);
     tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString(solucao.nivelOK ? "100% (10L)" : "CRITICO!", 20, 130, 1);
+    tft.drawString(solucao.nivelOK ? ("100% (" + String(cultivoAtual.volumeLitros, 0) + "L)") : "CRITICO!", 20, 130, 1);
     tft.drawString(atuadores.bombaAgua ? "Bomba: ON" : "Bomba: OFF", 20, 155, 1);
 
-    tft.fillRoundRect(113, 38, 95, 160, 6, COR_CARD);
-    tft.drawRoundRect(113, 38, 95, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("TEMP AGUA", 121, 48, 1);
     uint16_t corTagua = (alertas.tempAguaBaixa || alertas.tempAguaAlta) ? COR_ALERTA : COR_TEXTO;
     tft.setTextColor(corTagua, COR_CARD);
     tft.drawString(String(solucao.temperaturaAgua, 1) + "C", 121, 85, 2);
@@ -248,19 +289,14 @@ void desenharConteudoDWC() {
     tft.drawString("Meta: " + String(cultivoAtual.temperaturaAguaMin, 0) + "-" + String(cultivoAtual.temperaturaAguaMax, 0) + "C", 121, 130, 1);
     tft.drawString(atuadores.aeracao ? "Ar: ON" : "Ar: OFF", 121, 155, 1);
 
-    tft.fillRoundRect(214, 38, 94, 160, 6, COR_CARD);
-    tft.drawRoundRect(214, 38, 94, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("NUTRI [ZOOM]", 220, 48, 1);
-    
+    tft.setTextPadding(84);
     uint16_t corPH = (alertas.phBaixo || alertas.phAlto) ? COR_ALERTA : COR_VERDE;
     uint16_t corEC = (alertas.ecBaixo || alertas.ecAlto) ? COR_AVISO : COR_AZUL;
     tft.setTextColor(corPH, COR_CARD);
     tft.drawString("pH:" + String(solucao.ph, 2), 220, 85, 2);
     tft.setTextColor(corEC, COR_CARD);
     tft.drawString("EC:" + String(solucao.ec, 2), 220, 125, 2);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("Toque p/ zoom", 220, 165, 1);
+    tft.setTextPadding(0);
 }
 
 void renderizarDWC() {
@@ -268,31 +304,41 @@ void renderizarDWC() {
     tft.setTextColor(COR_AZUL, COR_BG);
     tft.drawString("RESERVATORIO DWC", 12, 8, 2);
     tft.drawFastHLine(10, 28, 300, COR_BORDA);
-    desenharConteudoDWC();
+    desenharConteudoDWC(true);
     desenharNavBar();
 }
 
 //=================================================
-// 4. TELA CONTROLE (MANUAL & RELÉS BIDIRECIONAL)
+// 4. TELA CONTROLE (MANUAL & RELÉS — ZERO FLICKER)
 //=================================================
-void desenharConteudoControle() {
+void desenharConteudoControle(bool completo = false) {
+    tft.setTextPadding(260);
     tft.setTextColor(COR_SUBTEXTO, COR_BG);
-    tft.drawString("ILUMINACAO LED (REL 1): " + String(atuadores.luz ? "[ON]  " : "[OFF] "), 12, 35, 1);
-    desenharBotao(12,  48, 92, 30, "AUTO", (modoLuz==0)?COR_AZUL:COR_CARD, COR_TEXTO);
-    desenharBotao(112, 48, 92, 30, "ON",   (modoLuz==1)?COR_VERDE:COR_CARD, COR_TEXTO);
-    desenharBotao(212, 48, 96, 30, "OFF",  (modoLuz==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    tft.drawString("ILUMINACAO LED (REL 1): " + String(atuadores.luz ? "[ON]" : "[OFF]"), 12, 35, 1);
+    tft.drawString("EXAUSTOR CLIMA (REL 2): " + String(atuadores.ventilador ? "[ON]" : "[OFF]"), 12, 88, 1);
+    tft.drawString("BOMBA AGUA DWC (REL 3): " + String(atuadores.bombaAgua ? "[ON]" : "[OFF]"), 12, 141, 1);
+    tft.setTextPadding(0);
 
-    tft.setTextColor(COR_SUBTEXTO, COR_BG);
-    tft.drawString("EXAUSTOR CLIMA (REL 2): " + String(atuadores.ventilador ? "[ON]  " : "[OFF] "), 12, 88, 1);
-    desenharBotao(12,  101, 92, 30, "AUTO", (modoExaustor==0)?COR_AZUL:COR_CARD, COR_TEXTO);
-    desenharBotao(112, 101, 92, 30, "ON",   (modoExaustor==1)?COR_VERDE:COR_CARD, COR_TEXTO);
-    desenharBotao(212, 101, 96, 30, "OFF",  (modoExaustor==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    if (completo || cacheModoLuz != modoLuz) {
+        cacheModoLuz = modoLuz;
+        desenharBotao(12,  48, 92, 30, "AUTO", (modoLuz==0)?COR_AZUL:COR_CARD, COR_TEXTO);
+        desenharBotao(112, 48, 92, 30, "ON",   (modoLuz==1)?COR_VERDE:COR_CARD, COR_TEXTO);
+        desenharBotao(212, 48, 96, 30, "OFF",  (modoLuz==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    }
 
-    tft.setTextColor(COR_SUBTEXTO, COR_BG);
-    tft.drawString("BOMBA AGUA DWC (REL 3): " + String(atuadores.bombaAgua ? "[ON]  " : "[OFF] "), 12, 141, 1);
-    desenharBotao(12,  154, 92, 30, "AUTO", (modoBombaAgua==0)?COR_AZUL:COR_CARD, COR_TEXTO);
-    desenharBotao(112, 154, 92, 30, "ON",   (modoBombaAgua==1)?COR_VERDE:COR_CARD, COR_TEXTO);
-    desenharBotao(212, 154, 96, 30, "OFF",  (modoBombaAgua==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    if (completo || cacheModoExaustor != modoExaustor) {
+        cacheModoExaustor = modoExaustor;
+        desenharBotao(12,  101, 92, 30, "AUTO", (modoExaustor==0)?COR_AZUL:COR_CARD, COR_TEXTO);
+        desenharBotao(112, 101, 92, 30, "ON",   (modoExaustor==1)?COR_VERDE:COR_CARD, COR_TEXTO);
+        desenharBotao(212, 101, 96, 30, "OFF",  (modoExaustor==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    }
+
+    if (completo || cacheModoBomba != modoBombaAgua) {
+        cacheModoBomba = modoBombaAgua;
+        desenharBotao(12,  154, 92, 30, "AUTO", (modoBombaAgua==0)?COR_AZUL:COR_CARD, COR_TEXTO);
+        desenharBotao(112, 154, 92, 30, "ON",   (modoBombaAgua==1)?COR_VERDE:COR_CARD, COR_TEXTO);
+        desenharBotao(212, 154, 96, 30, "OFF",  (modoBombaAgua==2)?COR_ALERTA:COR_CARD, COR_TEXTO);
+    }
 }
 
 void renderizarControle() {
@@ -300,45 +346,49 @@ void renderizarControle() {
     tft.setTextColor(COR_AZUL, COR_BG);
     tft.drawString("CONTROLE DE ATUADORES", 12, 8, 2);
     tft.drawFastHLine(10, 28, 300, COR_BORDA);
-    desenharConteudoControle();
+    desenharConteudoControle(true);
     desenharNavBar();
 }
 
 //=================================================
-// 5. TELA SISTEMA & CALIBRAÇÃO
+// 5. TELA SISTEMA & CALIBRAÇÃO — ZERO FLICKER
 //=================================================
-void desenharConteudoSistema() {
-    tft.fillRoundRect(12, 38, 145, 160, 6, COR_CARD);
-    tft.drawRoundRect(12, 38, 145, 160, 6, COR_BORDA);
-    
-    // Calibração Offset pH
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("Offset pH:", 20, 44, 1);
-    desenharBotao(20, 58, 38, 30, "-", COR_BG, COR_TEXTO);
+void desenharConteudoSistema(bool completo = false) {
+    if (completo) {
+        tft.fillRoundRect(12, 38, 145, 160, 6, COR_CARD);
+        tft.drawRoundRect(12, 38, 145, 160, 6, COR_BORDA);
+        tft.setTextPadding(0);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("Offset pH:", 20, 44, 1);
+        desenharBotao(20, 58, 38, 30, "-", COR_BG, COR_TEXTO);
+        desenharBotao(110, 58, 38, 30, "+", COR_BG, COR_TEXTO);
+
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("Ganho EC:", 20, 102, 1);
+        desenharBotao(20, 116, 38, 30, "-", COR_BG, COR_TEXTO);
+        desenharBotao(110, 116, 38, 30, "+", COR_BG, COR_TEXTO);
+
+        tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
+        tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
+        tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+        tft.drawString("DIAGNOSTICO", 177, 45, 1);
+    }
+
+    // Valores de Calibração (sobrescritos no centro sem piscar botões)
     tft.setTextDatum(MC_DATUM);
+    tft.setTextPadding(48);
     tft.setTextColor(COR_VERDE, COR_CARD);
     tft.drawString(String(offsetPH, 1), 84, 73, 2);
-    tft.setTextDatum(TL_DATUM);
-    desenharBotao(110, 58, 38, 30, "+", COR_BG, COR_TEXTO);
-
-    // Calibração Fator EC
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("Ganho EC:", 20, 102, 1);
-    desenharBotao(20, 116, 38, 30, "-", COR_BG, COR_TEXTO);
-    tft.setTextDatum(MC_DATUM);
     tft.setTextColor(COR_AZUL, COR_CARD);
     tft.drawString(String(fatorEC, 2), 84, 131, 2);
     tft.setTextDatum(TL_DATUM);
-    desenharBotao(110, 116, 38, 30, "+", COR_BG, COR_TEXTO);
 
+    tft.setTextPadding(130);
     tft.setTextColor(COR_SUBTEXTO, COR_CARD);
     tft.drawString("pH:" + String(solucao.ph, 2) + " EC:" + String(solucao.ec, 2), 20, 165, 1);
 
-    // Card Diagnóstico
-    tft.fillRoundRect(167, 38, 141, 160, 6, COR_CARD);
-    tft.drawRoundRect(167, 38, 141, 160, 6, COR_BORDA);
-    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
-    tft.drawString("DIAGNOSTICO", 177, 45, 1);
+    // Linhas do Card Diagnóstico
+    tft.setTextPadding(128);
     tft.setTextColor((wifiConectado || wifiModoAP) ? COR_VERDE : COR_AVISO, COR_CARD);
     String txtWifi = wifiConectado ? ("> IP: " + ipLocal) : (wifiModoAP ? ("> AP: " + ipLocal) : "> WiFi: Offline");
     tft.drawString(txtWifi.substring(0, 21), 175, 64, 1);
@@ -352,6 +402,7 @@ void desenharConteudoSistema() {
     tft.drawString(sdPronto ? "> SD: Gravando" : "> SD: Nao Inser.", 175, 152, 1);
     tft.setTextColor(atuadores.aeracao ? COR_VERDE : COR_ALERTA, COR_CARD);
     tft.drawString(atuadores.aeracao ? "> Ar DWC: Ativo" : "> Ar DWC: Parado", 175, 174, 1);
+    tft.setTextPadding(0);
 }
 
 void renderizarSistema() {
@@ -359,16 +410,14 @@ void renderizarSistema() {
     tft.setTextColor(COR_AZUL, COR_BG);
     tft.drawString("SISTEMA & CALIBRACAO", 12, 8, 2);
     tft.drawFastHLine(10, 28, 300, COR_BORDA);
-    desenharConteudoSistema();
+    desenharConteudoSistema(true);
     desenharNavBar();
 }
 
 //=================================================
 // TELA DE ZOOM DO GRÁFICO (HISTÓRICO REAL)
 //=================================================
-void renderizarGraficoZoom() {
-    tft.fillScreen(COR_BG);
-    
+void renderizarGraficoZoom(bool completo) {
     String titulo = "ZOOM: TEMPERATURA AR";
     float vMin = 10.0, vMax = 40.0;
     float* buffer = histTempAr;
@@ -399,13 +448,15 @@ void renderizarGraficoZoom() {
         corLinha = COR_AVISO;
     }
 
-    tft.setTextColor(COR_AZUL, COR_BG);
-    tft.drawString(titulo, 12, 8, 2);
-    
-    desenharBotao(235, 5, 75, 26, "VOLTAR", COR_AZUL, COR_TEXTO);
-    tft.drawFastHLine(10, 35, 300, COR_BORDA);
+    if (completo) {
+        tft.fillScreen(COR_BG);
+        tft.setTextColor(COR_AZUL, COR_BG);
+        tft.drawString(titulo, 12, 8, 2);
+        desenharBotao(235, 5, 75, 26, "VOLTAR", COR_AZUL, COR_TEXTO);
+        tft.drawFastHLine(10, 35, 300, COR_BORDA);
+        tft.drawRect(12, 42, 296, 156, COR_BORDA);
+    }
 
-    tft.drawRect(12, 42, 296, 156, COR_BORDA);
     tft.fillRect(14, 44, 292, 152, COR_CARD);
 
     tft.setTextColor(COR_TEXTO, COR_CARD);
@@ -444,7 +495,7 @@ void atualizarDisplayCompleto() {
         return;
     }
     if (graficoZoomAtivo) {
-        renderizarGraficoZoom();
+        renderizarGraficoZoom(true);
         return;
     }
 
@@ -458,19 +509,29 @@ void atualizarDisplayCompleto() {
     }
 }
 
-// Atualiza apenas os cartões de dados no ciclo periódico (sem piscar a tela inteira)
+// Atualiza apenas o relógio no topo da tela HOME (1 em 1 segundo, sem piscar)
+void atualizarRelogioDisplay() {
+    if (telaAtual != HOME || graficoZoomAtivo) return;
+    tft.setTextDatum(TL_DATUM);
+    tft.setTextPadding(84);
+    tft.setTextColor(COR_SUBTEXTO, COR_BG);
+    tft.drawString(obterHora(), 230, 8, 2);
+    tft.setTextPadding(0);
+}
+
+// Atualiza apenas os textos/barras no ciclo periódico (ZERO flicker!)
 void atualizarValoresDisplay() {
     if (telaAtual == SPLASH) return;
     if (graficoZoomAtivo) {
-        renderizarGraficoZoom();
+        renderizarGraficoZoom(false);
         return;
     }
     switch(telaAtual) {
-        case HOME: desenharConteudoHome(); break;
-        case CLIMA: desenharConteudoClima(); break;
-        case DWC: desenharConteudoDWC(); break;
-        case CONTROLE: desenharConteudoControle(); break;
-        case SISTEMA: desenharConteudoSistema(); break;
+        case HOME: desenharConteudoHome(false); break;
+        case CLIMA: desenharConteudoClima(false); break;
+        case DWC: desenharConteudoDWC(false); break;
+        case CONTROLE: desenharConteudoControle(false); break;
+        case SISTEMA: desenharConteudoSistema(false); break;
         default: break;
     }
 }
@@ -582,6 +643,7 @@ void atualizarDisplay() {
                 alternarCultivoPadrao();
                 atualizarDiagnostico();
                 atualizarAutomacao();
+                salvarConfigNVS();
                 desenharConteudoHome();
                 enviarTelemetriaJSON();
                 delay(250);
@@ -635,6 +697,7 @@ void atualizarDisplay() {
 
             if (alterou) {
                 atualizarAutomacao();
+                salvarConfigNVS();
                 desenharConteudoControle();
                 enviarTelemetriaJSON();
                 delay(200);
@@ -659,6 +722,7 @@ void atualizarDisplay() {
                 lerPH();
                 lerEC();
                 atualizarDiagnostico();
+                salvarConfigNVS();
                 desenharConteudoSistema();
                 enviarTelemetriaJSON();
                 delay(180);
@@ -683,6 +747,7 @@ inline void iniciarDisplay() {
 }
 inline void atualizarDisplay() {}
 inline void atualizarDisplayCompleto() {}
+inline void atualizarRelogioDisplay() {}
 inline void atualizarValoresDisplay() {}
 inline void mostrarInicializacao() {}
 

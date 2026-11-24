@@ -4,19 +4,32 @@
 #include "config.h"
 #include "dados.h"
 
+int contadorDebounceNivel = 0;
+bool ultimoEstadoBrutoNivel = true;
+
 void iniciarSensorNivel() {
     pinMode(PINO_NIVEL, INPUT_PULLUP);
-    Serial.println("Sensor de nivel (Boia) preparado.");
+    bool leituraInicial = (digitalRead(PINO_NIVEL) == LOW);
+    solucao.nivelOK = leituraInicial;
+    solucao.nivelPercentual = leituraInicial ? 100.0 : 0.0;
+    ultimoEstadoBrutoNivel = leituraInicial;
+    contadorDebounceNivel = 0;
+    Serial.println("Sensor de nivel (Boia com debounce) preparado.");
 }
 
 void lerNivel() {
-    int estado = digitalRead(PINO_NIVEL);
-    if(estado == LOW) {
-        solucao.nivelOK = true;
-        solucao.nivelPercentual = 100.0;
+    // Debounce de 3 leituras consecutivas para ignorar marolas/bolhas da pedra porosa DWC
+    bool estadoBruto = (digitalRead(PINO_NIVEL) == LOW);
+    if (estadoBruto == ultimoEstadoBrutoNivel) {
+        if (contadorDebounceNivel < 3) contadorDebounceNivel++;
     } else {
-        solucao.nivelOK = false;
-        solucao.nivelPercentual = 0.0;
+        ultimoEstadoBrutoNivel = estadoBruto;
+        contadorDebounceNivel = 1;
+    }
+
+    if (contadorDebounceNivel >= 3) {
+        solucao.nivelOK = estadoBruto;
+        solucao.nivelPercentual = estadoBruto ? 100.0 : 0.0;
     }
 }
 

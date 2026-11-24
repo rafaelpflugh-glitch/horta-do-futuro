@@ -15,7 +15,8 @@ Planta alface = {
     50.0, 80.0,
     18,
     6, 0,
-    15, 45
+    15, 45,
+    10.0
 };
 
 Planta manjericao = {
@@ -28,7 +29,8 @@ Planta manjericao = {
     50.0, 80.0,
     16,
     6, 0,
-    15, 45
+    15, 45,
+    10.0
 };
 
 Planta rucula = {
@@ -41,7 +43,8 @@ Planta rucula = {
     50.0, 75.0,
     16,
     6, 0,
-    15, 45
+    15, 45,
+    10.0
 };
 
 Planta morango = {
@@ -54,7 +57,8 @@ Planta morango = {
     55.0, 75.0,
     14,
     6, 0,
-    15, 45
+    15, 45,
+    10.0
 };
 
 void carregarAlface() {

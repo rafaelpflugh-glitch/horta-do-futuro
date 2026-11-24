@@ -13,6 +13,7 @@
 #include "rede_wifi.h"
 
 unsigned long ultimoCicloMs = 0;
+unsigned long ultimoRelogioMs = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -29,6 +30,7 @@ void setup() {
   iniciarRedeWiFi();
 
   ultimoCicloMs = millis();
+  ultimoRelogioMs = ultimoCicloMs;
 }
 
 void loop() {
@@ -41,8 +43,18 @@ void loop() {
   // 3. Recepção instantânea de comandos JSON vindos do Gêmeo Digital (USB Serial)
   receberComandosJSON();
 
-  // 4. Ciclo periódico de leitura de sensores, automação DWC, display e telemetria JSON
   unsigned long agora = millis();
+
+  // 4. Atualização do relógio no display de 1 em 1 segundo (tempo real sem piscar)
+  if (agora - ultimoRelogioMs >= 1000UL) {
+    ultimoRelogioMs = agora;
+    int diaAntes = diaCultivo;
+    atualizarRTC();
+    if (diaCultivo != diaAntes) salvarConfigNVS();
+    atualizarRelogioDisplay();
+  }
+
+  // 5. Ciclo periódico (2s — limite ideal do DHT22) de sensores, automação DWC, display e telemetria
   if (agora - ultimoCicloMs >= INTERVALO_CICLO) {
     ultimoCicloMs = agora;
     executarCiclo();

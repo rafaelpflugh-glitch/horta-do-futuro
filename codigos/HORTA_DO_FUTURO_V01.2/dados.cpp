@@ -22,7 +22,8 @@ Planta cultivoAtual = {
     HORA_INICIO_LUZ,
     0,
     BOMBA_ON_MIN_PADRAO,
-    BOMBA_OFF_MIN_PADRAO
+    BOMBA_OFF_MIN_PADRAO,
+    10.0
 };
 
 //=================================================
@@ -86,6 +87,9 @@ int diaCultivo = 0;
 bool gemeoConectado = false;
 bool sdPronto = false;
 bool rtcPronto = false;
+bool dhtOnline = true;
+bool ds18Online = true;
+int ultimoDiaRTC = -1;
 
 bool wifiConectado = false;
 bool wifiModoAP = false;

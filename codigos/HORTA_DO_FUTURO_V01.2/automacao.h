@@ -8,23 +8,23 @@
 #include "rtc.h"
 
 void iniciarAutomacao() {
-    pinMode(RELE_LUZ, OUTPUT);
-    pinMode(RELE_VENTILADOR, OUTPUT);
-    pinMode(RELE_BOMBA_AGUA, OUTPUT);
-    pinMode(RELE_BOMBA_AR, OUTPUT);
-
-    // Relés Low-Trigger iniciam desligados (HIGH)
+    // Define HIGH antes de OUTPUT para evitar pulso espúrio nos relés Low-Trigger no boot
     digitalWrite(RELE_LUZ, HIGH);
     digitalWrite(RELE_VENTILADOR, HIGH);
     digitalWrite(RELE_BOMBA_AGUA, HIGH);
     digitalWrite(RELE_BOMBA_AR, HIGH);
+
+    pinMode(RELE_LUZ, OUTPUT);
+    pinMode(RELE_VENTILADOR, OUTPUT);
+    pinMode(RELE_BOMBA_AGUA, OUTPUT);
+    pinMode(RELE_BOMBA_AR, OUTPUT);
 
     atuadores.luz = false;
     atuadores.ventilador = false;
     atuadores.aeracao = false;
     atuadores.bombaAgua = false;
 
-    Serial.println("Automacao e reles inicializados.");
+    Serial.println("Automacao e reles (safe-boot + histerese) inicializados.");
 }
 
 void controlarIluminacao() {
@@ -41,10 +41,15 @@ void controlarIluminacao() {
 }
 
 void controlarVentilacao() {
-    bool ligar = false;
+    bool ligar = atuadores.ventilador;
     if (modoExaustor == 0) {
-        if (ambiente.temperaturaAr > cultivoAtual.temperaturaMax) ligar = true;
-        if (ambiente.umidadeAr > cultivoAtual.umidadeMax) ligar = true;
+        // Histerese real (-2.0 C na temperatura / -5.0% na umidade) evita chattering do relé
+        bool precisaLigar = (ambiente.temperaturaAr > cultivoAtual.temperaturaMax) ||
+                            (ambiente.umidadeAr > cultivoAtual.umidadeMax);
+        bool podeDesligar = (ambiente.temperaturaAr <= (cultivoAtual.temperaturaMax - 2.0f)) &&
+                            (ambiente.umidadeAr <= (cultivoAtual.umidadeMax - 5.0f));
+        if (precisaLigar) ligar = true;
+        else if (podeDesligar) ligar = false;
     } else if (modoExaustor == 1) {
         ligar = true;
     } else if (modoExaustor == 2) {

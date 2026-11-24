@@ -1,616 +1,87 @@
-# HORTA DO FUTURO
+# HORTA DO FUTURO — Arquitetura do Sistema (V2.0)
 
-## Arquitetura do Sistema
-
-### Um Computador de Plantas para Cultivo Hidropônico Inteligente
-
+## Arquitetura Modular em Camadas com Três Interfaces Sincronizadas
 
 ---
 
-# 1. INTRODUÇÃO
+## 1. VISÃO GERAL DA ARQUITETURA
 
+A arquitetura da **Horta do Futuro V2.0** é centrada no **ESP32 DevKit V1** como fonte única de verdade (*Single Source of Truth*) para o controle físico, sincronizado em tempo real com três interfaces equivalentes:
 
-A arquitetura da Horta do Futuro foi desenvolvida com o objetivo de criar um sistema embarcado modular, capaz de monitorar, interpretar e auxiliar o controle de um ambiente de cultivo hidropônico.
-
-
-O sistema foi organizado em camadas, permitindo evolução futura sem necessidade de reconstrução completa do projeto.
-
-
-A arquitetura considera:
-
-- aquisição de dados;
-- processamento embarcado;
-- análise das condições do cultivo;
-- automação;
-- interação com usuário.
-
-
----
-
-# 2. VISÃO GERAL DO SISTEMA
-
-
-O funcionamento geral segue o fluxo:
-
-                AMBIENTE DE CULTIVO
-
-
-                      |
-                      |
-                      v
-
-
-                SENSORES
-
-
-                      |
-                      |
-                      v
-
-
-             AQUISIÇÃO DE DADOS
-
-
-                      |
-                      |
-                      v
-
-
-                  ESP32
-
-
-                      |
-      --------------------------------
-
-      |              |              |
-
- PROCESSAMENTO   INTERFACE    ARMAZENAMENTO
-
-
-      |
-      |
-      v
-
-
- DIAGNÓSTICO
-
-
-      |
-      |
-      v
-
-
- AUTOMAÇÃO
-
-
-      |
-      |
-      v
-
-
-EQUIPAMENTOS DO CULTIVO
-
-
+```text
+                    +-------------------------------------------+
+                    |        AMBIENTE & RESERVATÓRIO DWC        |
+                    +-------------------------------------------+
+                       |                                     ^
+            (Leitura 2s)                                     | (Relés Low-Trigger)
+                       v                                     |
+        +------------------------------+      +------------------------------+
+        |     CAMADA DE SENSORES       |      |     CAMADA DE ATUADORES      |
+        | DHT22 | DS18B20 | Boia | pH  |      | Luz | Exaustor | Água | Ar   |
+        | EC/TDS | RTC DS3231          |      | (Safe-Boot + Histerese)      |
+        +------------------------------+      +------------------------------+
+                       |                                     ^
+                       v                                     |
+        +--------------------------------------------------------------------+
+        |                    ESP32 DevKit V1 (Núcleo V2.0)                   |
+        |  • Motor de Diagnóstico Unificado (Saúde 0-100%, Pesos 25/25/20/10)|
+        |  • Automação DWC (Fotoperíodo RTC + Histerese -2°C/-5% + Anti-seco)|
+        |  • Memória NVS (Preferences: receita, calibração, dia, Wi-Fi)      |
+        |  • Cartão MicroSD (/telemetria.csv)                                |
+        |  • Protocolo JSON Unificado (gerarTelemetriaJSON / processarCmd)   |
+        +--------------------------------------------------------------------+
+            |                          |                           |
+            | SPI (20 MHz)             | HTTP / Wi-Fi (STA ou AP)  | USB Serial (115200)
+            v                          v                           v
+   +-----------------+       +--------------------+       +---------------------+
+   | INTERFACE 1     |       | INTERFACE 2        |       | INTERFACE 3         |
+   | TFT 2.8" Touch  |       | Web App / PWA      |       | Gêmeo Digital PC    |
+   | ST7789+XPT2046  |       | Celular / Browser  |       | Python CustomTkinter|
+   | (Local Offline) |       | (horta.local / AP) |       | (Simulador + USB)   |
+   +-----------------+       +--------------------+       +---------------------+
+```
 
 ---
 
-# 3. CAMADAS DO SISTEMA
+## 2. ORGANIZAÇÃO MODULAR DO FIRMWARE (ESP32)
 
+Todos os módulos residem em `codigos/HORTA_DO_FUTURO_V01.2/`:
 
-A Horta do Futuro é dividida em seis camadas principais.
-
-
----
-
-# CAMADA 1
-
-# Sensoriamento
-
-
-Responsável pela coleta das informações do ambiente.
-
-
-Sensores utilizados:
-
-
-## Ambiente
-
-
-### DHT22
-
-Mede:
-
-- temperatura do ar;
-- umidade relativa.
-
+| Arquivo | Responsabilidade |
+|---|---|
+| `HORTA_DO_FUTURO_V01.2.ino` | `setup()` e `loop()` não-bloqueante: atende Wi-Fi, touchscreen, Serial JSON e ciclo periódico de 2 s |
+| `config.h` | Mapa central de GPIOs, constantes padrão, calibração do touch e configurações Wi-Fi/AP |
+| `dados.h` / `dados.cpp` | Estruturas globais (`Planta`, `Ambiente`, `Solucao`, `Alertas`, `Atuadores`), flags de saúde de sensores (`dhtOnline`, `ds18Online`) e histórico circular |
+| `cultivo.h` | Perfis padrão de fábrica (`ALFACE`, `MANJERICÃO`, `RÚCULA`, `MORANGO`) e carregamento por nome/índice |
+| `rtc.h` | Driver I2C do `DS3231` com incremento automático de `diaCultivo` à meia-noite e fallback por `millis()` |
+| `sensor_temperatura.h` | Leitura do `DHT22` e `DS18B20` com filtro de faixa válida e detecção de sensor offline após 3 falhas consecutivas |
+| `sensor_nivel.h` | Leitura da boia magnética (`INPUT_PULLUP`) com debounce de 3 amostras consecutivas contra marolas |
+| `sensor_ph.h` / `sensor_ec.h` | Leitura filtrada nos pinos ADC1 (GPIO 34 e 35) com offset de pH, fator EC e compensação térmica |
+| `diagnostico.h` | Motor unificado de cálculo de saúde (0–100%) e geração de alertas (incluindo sensores offline) |
+| `automacao.h` | Inicialização *safe-boot* dos 4 relés Low-Trigger, fotoperíodo, histerese do exaustor e proteção contra marcha a seco |
+| `sistema.h` | Persistência **NVS (`Preferences` namespace `"horta_cfg"`)**, telemetria JSON, histórico JSON e processador único de comandos (`set_config`, `set_preset`, `set_calibration`, `set_actuators`, `set_clock`, `sync_request`) |
+| `memoria_sd.h` | Registro periódico em `/telemetria.csv` no MicroSD (fail-safe se o cartão não estiver inserido) |
+| `display.h` | Interface gráfica no TFT 2.8" (`ST7789`, rotação paisagem 320×240) com 6 telas táteis + zoom de gráfico |
+| `web_ui.h` | Web App / PWA embarcado em `PROGMEM` (6 abas responsivas, alertas sonoros/vibração, CRUD de culturas, diagnóstico de hardware) |
+| `rede_wifi.h` | Gerenciador Wi-Fi dual-mode (STA com mDNS `http://horta.local` + fallback automático para AP `HortaDoFuturo` em `192.168.4.1`) e rotas REST (`/api/status`, `/api/history`, `/api/cmd`, `/api/wifi`, `/api/csv`, `/api/reboot`) |
 
 ---
 
-## Solução nutritiva
+## 3. ARQUITETURA DO GÊMEO DIGITAL DESKTOP (PYTHON)
 
+Localizado em `simulador/`:
 
-### DS18B20 impermeável
-
-Mede:
-
-- temperatura da água.
-
-
----
-
-## Parâmetros químicos
-
-
-### Sensor de pH
-
-Mede:
-
-- acidez ou alcalinidade da solução nutritiva.
-
-
-### Sensor EC/TDS
-
-Mede:
-
-- condutividade elétrica;
-- concentração aproximada de sais dissolvidos.
-
+- `main.py`: ponto de entrada da aplicação desktop;
+- `modelo/configuracao.py`: modelo de configuração da cultura, fases (`MUDA`, `VEGETATIVO`, `FLORACAO`) e volume do reservatório;
+- `modelo/banco_cultivos.py`: banco padrão unificado (`ALFACE`, `MANJERICÃO`, `RÚCULA`, `MORANGO`);
+- `modelo/horta.py`: simulação físico-biológica DWC, cálculo de dosagem nutricional por volume, automação com histerese e diagnóstico unificado;
+- `interface/janela_principal.py`: interface gráfica escura em `CustomTkinter` com 6 abas (Dashboard, Sincronia Real vs. Gêmeo, Calibração & Atuadores, Cultivo & Nutrição, Gráficos & Logs CSV, Configurações & Diagnóstico de Hardware), comunicação USB Serial em thread dedicada e persistência local em JSON (`cultivos_salvos.json` e `culturas_customizadas.json`).
 
 ---
 
-## Reservatório
+## 4. PROTOCOLO DE COMUNICAÇÃO UNIFICADO (JSON)
 
+Tanto a porta **Serial USB (115200 bps)** quanto a **API HTTP (`POST /api/cmd` e `GET /api/status`)** utilizam exatamente o mesmo vocabulário JSON:
 
-### XKC-Y25
-
-Sensor de nível sem contato.
-
-
-Responsável por identificar:
-
-- nível adequado;
-- falta de água.
-
-
----
-
-# CAMADA 2
-
-# Processamento Embarcado
-
-
-O núcleo do sistema utiliza:
-
-
-## ESP32 DevKit V1
-
-
-Responsabilidades:
-
-
-- comunicação com sensores;
-- processamento matemático;
-- execução das regras de cultivo;
-- controle dos atuadores;
-- gerenciamento da interface.
-
-
-O ESP32 funciona como o cérebro eletrônico da Horta do Futuro.
-
-
----
-
-# CAMADA 3
-
-# Inteligência de Cultivo
-
-
-Esta camada transforma medições em informações úteis.
-
-
-Funções:
-
-
-## Perfil de cultivo
-
-
-Armazena parâmetros específicos:
-
-
-Exemplo:
-
-
-Alface:
-pH ideal:
-5.5 - 6.5
-
-Temperatura:
-18 - 26°C
-
-EC:
-1.0 - 1.8
-
-
-
----
-
-## Índice de Saúde
-
-
-O sistema calcula uma estimativa da condição geral do cultivo.
-
-
-Exemplo:
-
-
-
-Temperatura:
-25°C
-+
-pH:
-6.1
-+
-EC:
-1.4
-+
-Nível:
-OK
-
-Resultado:
-
-Saúde do cultivo:
-94%
-
-
-
----
-
-## Diagnóstico
-
-
-Transforma dados em mensagens.
-
-
-Exemplos:
-
-
-
-STATUS:
-
-Cultivo saudável.
-
-
-
-ou:
-
-
-
-ATENÇÃO:
-
-pH acima do recomendado.
-Verificar solução nutritiva.
-
-
-
----
-
-# CAMADA 4
-
-# Automação
-
-
-Responsável pelas ações físicas.
-
-
-Saídas:
-
-
-## Iluminação
-
-
-Controle:
-
-- fotoperíodo;
-- horários.
-
-
----
-
-## Ventilação
-
-
-Controle:
-
-- temperatura;
-- circulação de ar.
-
-
----
-
-## Bombas
-
-
-Controle:
-
-- oxigenação;
-- circulação.
-
-
----
-
-# CAMADA 5
-
-# Interface do Usuário
-
-
-A comunicação inicial será realizada através de:
-
-
-## Display OLED SSD1306
-
-
-Informações:
-
-
-Tela principal:
-
-
-
-HORTA DO FUTURO
-
-ALFACE
-
-Saúde:
-94%
-
-Temp:
-24°C
-
-pH:
-6.1
-
-Água:
-OK
-
-
-
----
-
-Menus previstos:
-
-
-
-MENU
-
-Cultivo
-
-Sensores
-
-Saúde
-
-Diagnóstico
-
-Configuração
-
-
-
----
-
-# CAMADA 6
-
-# Armazenamento
-
-
-Responsável pelo histórico.
-
-
-Componentes:
-
-
-## RTC DS3231
-
-
-Permite:
-
-- controle de horário;
-- registro temporal.
-
-
----
-
-## Cartão Micro SD
-
-
-Armazena:
-
-
-- medições;
-- eventos;
-- histórico.
-
-
-Exemplo:
-
-
-
-11/07/2026
-
-10:30
-
-Temperatura:
-24.5°C
-
-pH:
-6.2
-
-EC:
-1.5
-
-Saúde:
-93%
-
-
-
----
-
-# 4. ARQUITETURA DO SOFTWARE
-
-
-O firmware será organizado em módulos.
-
-
-
-HORTA_DO_FUTURO_V1
-
-|
-|
-+-- Núcleo
-
-main
-
-|
-|
-+-- Configuração
-
-config
-
-|
-|
-+-- Sensores
-
-temperatura
-
-pH
-
-EC
-
-nível
-
-|
-|
-+-- Inteligência
-
-cultivo
-
-saúde
-
-diagnóstico
-
-|
-|
-+-- Controle
-
-automação
-
-|
-|
-+-- Interface
-
-display
-
-menu
-
-|
-|
-+-- Memória
-
-RTC
-
-SD
-
-
----
-
-# 5. PRINCÍPIOS DE DESENVOLVIMENTO
-
-
-A arquitetura seguirá:
-
-
-## Modularidade
-
-Cada função possui seu próprio módulo.
-
-
-## Expansibilidade
-
-Novos sensores podem ser adicionados.
-
-
-## Manutenção
-
-Alterações não devem comprometer o sistema completo.
-
-
-## Baixo custo
-
-Utilização de componentes acessíveis.
-
-
----
-
-# 6. EXPANSÕES FUTURAS
-
-
-A arquitetura permite:
-
-
-## Aplicativo móvel
-
-
-Comunicação:
-
-ESP32 WiFi/Bluetooth.
-
-
----
-
-## Inteligência Artificial
-
-
-Possível integração com:
-
-
-- modelos locais;
-- assistente especialista em cultivo.
-
-
-A IA poderá atuar como supervisor do ambiente.
-
-
----
-
-## Escala agrícola
-
-
-A arquitetura pode evoluir para:
-
-
-      CENTRAL
-
-
-         |
-
-| | |
-
-HORTA 1 HORTA 2 HORTA 3
-
-
-
-Permitindo múltiplos módulos de cultivo.
-
-
----
-
-# 7. CONCLUSÃO
-
-
-A arquitetura da Horta do Futuro foi planejada para transformar um sistema simples de automação em uma plataforma inteligente de monitoramento agrícola.
-
-
-O projeto une eletrônica embarcada, programação, agricultura e sustentabilidade, criando uma base tecnológica capaz de evoluir desde uma pequena horta doméstica até aplicações agrícolas maiores.
-
-
----
-
-# FIM DO DOCUMENTO
+- **Telemetria (ESP32 → Interfaces):** `temperatura_ar`, `umidade_ar`, `temperatura_agua`, `ph`, `ec`, `nivel_agua`, `nivel_ok`, `saude`, `dia_cultivo`, `hora`, `data`, `mensagem`, `luz`, `exaustor`, `bomba_agua`, `bomba_ar`, `modo_luz`, `modo_exaustor`, `modo_bomba_agua`, `offset_ph`, `fator_ec`, `cultura`, `fase`, limites min/max, `fotoperiodo`, `inicio_luz`, `inicio_minuto`, `bomba_on`, `bomba_off`, `volume_litros`, `rtc_ok`, `sd_ok`, `dht_ok`, `ds18_ok`, `wifi_ok`, `wifi_ap`, `ip`.
+- **Comandos (Interfaces → ESP32):** `set_config`, `set_preset`, `set_calibration`, `set_actuators`, `set_clock`, `sync_request`. Todos os comandos de alteração salvam automaticamente na memória NVS e devolvem a telemetria atualizada.

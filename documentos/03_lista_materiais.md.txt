@@ -1,629 +1,77 @@
-# HORTA DO FUTURO
+# HORTA DO FUTURO — Lista de Materiais (BOM V2.0)
 
-# Lista de Materiais (BOM)
-
-## Bill of Materials
-
-Versão:
-V1.0
+## Bill of Materials Completo — Eletrônica, Hidráulica DWC, Calibração e Segurança Elétrica
 
 ---
 
-# 1. UNIDADE DE PROCESSAMENTO
+## 1. PROCESSAMENTO E INTERFACE LOCAL
 
-## 1.1 ESP32 DevKit V1
-
-
-Quantidade:
-
-1 unidade
-
-
-Função:
-
-Cérebro eletrônico do sistema.
-
-
-Responsável por:
-
-- leitura dos sensores;
-- processamento;
-- comunicação;
-- controle dos atuadores.
-
-
-Especificação:
-
-ESP32-WROOM-32
-
-Placa:
-
-ESP32 DevKit V1
-
-
-Interface:
-
-- WiFi;
-- Bluetooth;
-- GPIO;
-- ADC;
-- I2C;
-- SPI.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
+| Item | Quant. | Especificação | Status / Obs. |
+|---|---|---|---|
+| **ESP32 DevKit V1 (38 pinos)** | 1 | Módulo ESP32-WROOM-32, Wi-Fi 2.4 GHz, USB-Serial (CP2102/CH340) | Obrigatório |
+| **Display TFT LCD 2.8" SPI Touch** | 1 | Modelo `TPM408-2.8`, controlador **ST7789** (240×320), Touch **XPT2046**, slot MicroSD integrado | Obrigatório (já validado) |
+| **Cartão MicroSD + Adaptador** | 1 | 4 GB a 32 GB, formatado em FAT32 (Classe 10) | Recomendado (histórico CSV) |
 
 ---
 
-# 2. INTERFACE DO USUÁRIO
+## 2. SENSORES E TEMPO REAL
 
-
-## 2.1 Display OLED
-
-
-Modelo recomendado:
-
-OLED SSD1306
-
-
-Tamanho:
-
-0.96 polegadas
-
-
-Resolução:
-
-128x64 pixels
-
-
-Comunicação:
-
-I2C
-
-
-Endereço:
-
-0x3C
-
-
-Função:
-
-Exibir:
-
-- temperatura;
-- umidade;
-- pH;
-- EC;
-- nível;
-- saúde;
-- diagnóstico.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
+| Item | Quant. | Especificação | Status / Obs. |
+|---|---|---|---|
+| **DHT22 (AM2302)** | 1 | Sensor digital de temperatura e umidade do ar (3,3 V) | Obrigatório |
+| **DS18B20 Impermeável** | 1 | Sonda inox à prova d'água, protocolo OneWire | Obrigatório |
+| **Resistor 4,7 kΩ (1/4 W)** | 1 | Pull-up obrigatório entre `DATA` e `3,3 V` do DS18B20 | Obrigatório |
+| **Chave Boia Magnética Vertical** | 1 | Sensor de nível de água (contato seco, polipropileno) | Obrigatório |
+| **Módulo Sensor de pH + Sonda BNC** | 1 | Placa condicionadora (ex.: PH-4502C) + eletrodo BNC 0–14 pH | Obrigatório |
+| **Divisor Resistivo p/ Saída pH** | 2 res. | Ex.: `10 kΩ` + `20 kΩ` (ou `1 kΩ` + `2 kΩ`) para limitar saída 5 V a ≤ 3,3 V no ADC do ESP32 | **Crítico (proteção do ESP32)** |
+| **Módulo Sensor EC/TDS Analógico** | 1 | Sonda à prova d'água + placa condicionadora compatível 3,3 V | Obrigatório |
+| **Módulo RTC DS3231 (I2C)** | 1 | Relógio de tempo real de alta precisão | Obrigatório |
+| **Bateria CR2032 (3 V)** | 1 | Bateria de backup do DS3231 *(atenção: se usar CR2032 não-recarregável no módulo ZS-042, remover o diodo/resistor de carga 200 Ω do módulo)* | Obrigatório |
 
 ---
 
-## 2.2 Display TFT (futuro)
+## 3. ATUADORES, POTÊNCIA E ACESSÓRIOS DWC
 
-
-Modelo:
-
-TFT LCD SPI
-
-
-Tamanhos possíveis:
-
-2.4"
-2.8"
-3.5"
-
-
-Aplicação:
-
-Versão avançada.
-
-
-Prioridade:
-
-V2
-
+| Item | Quant. | Especificação | Status / Obs. |
+|---|---|---|---|
+| **Módulo Relé 4 Canais Optoacoplado** | 1 | Bobina 5 V, acionamento **Low-Trigger**, contatos 10 A / 250 VCA | Obrigatório |
+| **Painel / Lâmpada LED Grow Full Spectrum** | 1 | Potência conforme área do cultivo (ex.: 20 W a 65 W) | Obrigatório |
+| **Exaustor / Cooler de Ventilação** | 1 | Fan 12 V (com fonte 12 V) ou microventilador AC 127/220 V | Obrigatório (canal Relé 4) |
+| **Compressor / Bomba de Ar de Aquário** | 1 | Vazão recomendada ≥ 1,5 a 3,0 L/min para reservatório de 10–20 L | **Obrigatório em DWC** |
+| **Válvula de Retenção (Anti-Retorno)** | 1 | Válvula *check-valve* para mangueira 4 mm — **impede retorno de água por sifão para a bomba de ar em falta de energia** | **Crítico (segurança)** |
+| **Mangueira de Silicone (4 mm)** | 2 m | Conexão entre bomba de ar, válvula de retenção e pedra porosa | Obrigatório |
+| **Pedra Porosa / Difusor de Ar** | 1–2 | Difusor cilíndrico ou disco (microbolhas de oxigênio) | Obrigatório |
+| **Bomba Submersa de Circulação** | 1 | Mini bomba submersa 5 V / 12 V ou AC (opcional em DWC puro se a pedra porosa já homogenizar a solução; recomendada para tanques > 20 L ou sistema híbrido RDWC) | Opcional / Recomendado |
 
 ---
 
-# 3. SENSORES AMBIENTAIS
+## 4. ALIMENTAÇÃO, MONTAGEM E SEGURANÇA ELÉTRICA
 
-
-## 3.1 Sensor DHT22
-
-
-Nome completo:
-
-Sensor Digital de Temperatura e Umidade DHT22 / AM2302
-
-
-Medições:
-
-- temperatura;
-- umidade relativa.
-
-
-Uso:
-
-Ambiente interno do grow.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
+| Item | Quant. | Especificação | Status / Obs. |
+|---|---|---|---|
+| **Fonte Chaveada 5 V ≥ 2 A (ou 3 A)** | 1 | Alimentação dedicada e estável para ESP32 + TFT + Relés + Sensores (não alimentar relés apenas pela USB do PC) | **Obrigatório** |
+| **Fonte 12 V (se usar Fan/Bomba 12 V)** | 1 | Conforme tensão dos atuadores CC escolhidos | Conforme atuadores |
+| **Disjuntor Diferencial Residual (DR 30 mA)** | 1 | Proteção contra choque elétrico em instalações AC próximas à água | **Crítico (segurança)** |
+| **Caixa Hermética (IP65) + Prensa-Cabos** | 1 | Isolar eletrônica e relés da umidade da estufa e respingos | Obrigatório |
+| **Placa Perfurada / Bornes KRE / Cabos** | 1 kit | Fios AWG 22 (sinais) e 1,5 mm² (AC), bornes para manutenção | Obrigatório |
 
 ---
 
-## 3.2 Sensor DS18B20
+## 5. INSUMOS DE CALIBRAÇÃO E CULTIVO
 
-
-Nome completo:
-
-Sensor Digital de Temperatura à Prova d'Água DS18B20
-
-
-Medição:
-
-Temperatura da solução nutritiva.
-
-
-Características:
-
-- encapsulamento inox;
-- comunicação OneWire.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
+| Item | Quant. | Função |
+|---|---|---|
+| **Soluções Tampão pH 4,01 e pH 6,86 (ou 7,00)** | 1 kit | Calibração de 2 pontos do eletrodo de pH e ajuste do `offsetPH` |
+| **Solução Padrão EC 1,413 mS/cm** | 1 frasco | Calibração do sensor EC/TDS e ajuste do `fatorEC` |
+| **Solução KCl 3M (armazenamento da sonda pH)** | 1 frasco | Manter o bulbo de vidro do eletrodo de pH sempre hidratado (nunca guardar em água destilada!) |
+| **Reservatório Opaco (10–20 L) + Net Pots + Espuma Fenólica / Argila Expandida** | 1 kit | Estrutura DWC — o reservatório **deve ser 100% opaco** para impedir crescimento de algas |
+| **Fertilizante Hidropônico A+B + pH Up / pH Down** | 1 kit | Preparo e correção da solução nutritiva |
 
 ---
 
-# 4. SENSORES DA SOLUÇÃO NUTRITIVA
+## 6. NOTA TÉCNICA SOBRE ISOLAMENTO pH + EC NO MESMO RESERVATÓRIO
 
+Módulos econômicos de pH e EC compartilham o mesmo `GND` do ESP32. Quando ambas as sondas permanecem imersas simultaneamente na mesma solução condutiva, pode ocorrer **interferência galvânica (loop de terra)** distorcendo as leituras. Soluções recomendadas na montagem final:
 
-## 4.1 Sensor de pH
-
-
-Nome:
-
-Módulo Sensor de pH para Arduino/ESP32
-
-
-Função:
-
-Medição da acidez da solução.
-
-
-Faixa:
-
-0-14 pH
-
-
-Uso:
-
-Controle da solução nutritiva.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
-
-Observação:
-
-Necessita calibração.
-
-
----
-
-## 4.2 Sensor EC/TDS
-
-
-Nome:
-
-Sensor de Condutividade Elétrica EC/TDS
-
-
-Função:
-
-Estimar concentração de nutrientes.
-
-
-Medição:
-
-- EC;
-- TDS;
-- ppm.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
-
-Observação:
-
-Necessita calibração.
-
-
----
-
-# 5. SENSOR DE RESERVATÓRIO
-
-
-## 5.1 Sensor de nível sem contato
-
-
-Modelo:
-
-XKC-Y25-NPN
-
-
-Função:
-
-Detectar presença de líquido.
-
-
-Vantagens:
-
-- não entra em contato com água;
-- maior segurança;
-- evita corrosão.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
-
----
-
-# 6. AUTOMAÇÃO
-
-
-## 6.1 Módulo relé
-
-
-Modelo recomendado:
-
-Módulo Relé 4 canais 5V
-
-
-Função:
-
-Acionar:
-
-- iluminação;
-- bomba;
-- ventilação.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
-
----
-
-## 6.2 MOSFET de potência
-
-
-Aplicação futura:
-
-Controle PWM.
-
-
-Uso:
-
-- LEDs;
-- bombas DC;
-- ventiladores.
-
-
-Prioridade:
-
-V2
-
-
----
-
-# 7. SISTEMA HIDROPÔNICO
-
-
-## 7.1 Reservatório
-
-
-Material:
-
-Plástico opaco.
-
-
-Função:
-
-Armazenar solução nutritiva.
-
-
-Requisitos:
-
-- impedir entrada de luz;
-- evitar algas;
-- permitir tampa.
-
-
----
-
-## 7.2 Net Pots
-
-
-Modelo:
-
-Cesta hidropônica.
-
-
-Tamanho sugerido:
-
-75 mm
-
-
-Função:
-
-Suporte das plantas.
-
-
-Quantidade:
-
-2 unidades
-
-
-Cultivos:
-
-- alface;
-- manjericão.
-
-
----
-
-## 7.3 Argila expandida
-
-
-Função:
-
-Sustentação das raízes.
-
-
----
-
-## 7.4 Bomba de ar
-
-
-Modelo:
-
-Aerador para aquário.
-
-
-Função:
-
-Oxigenação da solução.
-
-
----
-
-## 7.5 Pedra porosa
-
-
-Função:
-
-Distribuir oxigênio.
-
-
----
-
-# 8. ILUMINAÇÃO
-
-
-## LED Grow
-
-
-Opção inicial:
-
-Painel LED Full Spectrum
-
-
-Potência:
-
-30W a 60W
-
-
-Características:
-
-- luz branca;
-- vermelho 660nm;
-- azul.
-
-
-Função:
-
-Fotossíntese.
-
-
-Prioridade:
-
-OBRIGATÓRIO
-
-
----
-
-# 9. SEGURANÇA ELÉTRICA
-
-
-## Entrada de energia
-
-
-Adicionar:
-
-- fusível;
-- chave geral;
-- bornes;
-- disjuntor pequeno.
-
-
-Objetivo:
-
-Separar totalmente:
-
-Área molhada
-
-×
-
-Área elétrica.
-
-
----
-
-# 10. ARMAZENAMENTO
-
-
-## RTC DS3231
-
-
-Função:
-
-Controle de horário.
-
-
-Aplicação:
-
-- fotoperíodo;
-- diário.
-
-
-Prioridade:
-
-V1.2
-
-
----
-
-## Módulo Micro SD
-
-
-Função:
-
-Registrar histórico.
-
-
-Prioridade:
-
-V1.2
-
-
----
-
-# 11. CÂMERA
-
-
-Modelo disponível:
-
-Câmera PS3 USB
-
-
-Aplicação:
-
-Timelapse.
-
-
-Prioridade:
-
-V2
-
-
----
-
-# 12. ESTRUTURA
-
-
-Utilizar:
-
-Grow metálico existente.
-
-
-Adicionar:
-
-- isolamento elétrico;
-- organização de cabos;
-- suporte sensores;
-- suporte iluminação.
-
-
----
-
-# RESUMO
-
-
-## Compra inicial obrigatória:
-
-
-ESP32
-
-OLED
-
-DHT22
-
-DS18B20
-
-pH
-
-EC/TDS
-
-XKC-Y25
-
-Relé
-
-RTC
-
-SD
-
-Bomba de ar
-
-Net pots
-
-Argila expandida
-
-LED grow
-
-Materiais elétricos
-
-
----
-
-# OBJETIVO DA V1
-
-
-Construir um computador de plantas funcional.
-
-
-Não apenas uma automação.
-
-
-O sistema deve:
-
-medir;
-
-interpretar;
-
-mostrar;
-
-agir.
+1. **Solução ideal (hardware):** utilizar módulo isolador galvânico analógico/alimentação (ex.: conversor DC-DC isolado `B0505S` + amplificador isolador) no circuito de pH ou EC;
+2. **Solução prática em bancada:** posicionar as sondas em extremidades opostas do reservatório ou alternar a energização do módulo EC por transistor/MOSFET apenas durante o instante de leitura.

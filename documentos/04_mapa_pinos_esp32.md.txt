@@ -1,434 +1,79 @@
-# HORTA DO FUTURO
+# HORTA DO FUTURO — Mapa de Pinos ESP32 (V2.0)
 
-# Mapa de Pinos ESP32
-
-## Documento de Configuração de Hardware
-
-Versão:
-V1.0
-
+## Pinout Oficial Validado — Sincronizado com `config.h` e `User_Setup.h`
 
 ---
 
-# 1. MICROCONTROLADOR
+## 1. PLATAFORMA
 
-
-## ESP32 DevKit V1
-
-
-Modelo:
-
-ESP32-WROOM-32
-
-
-Tensão lógica:
-
-3.3V
-
-
-Alimentação:
-
-5V via USB
-ou
-5V/VIN
-
-
-Características utilizadas:
-
-- GPIO digital;
-- ADC;
-- I2C;
-- OneWire;
-- SPI.
-
+- **Placa:** ESP32 DevKit V1 (38 pinos, `ESP32-WROOM-32`)
+- **Nível lógico de GPIO:** **3,3 V** (nunca aplicar 5 V diretamente nos pinos!)
+- **Alimentação recomendada:** Fonte externa regulada `5 V / ≥ 2 A` no pino `VIN` (5 V) + `GND` comum.
 
 ---
 
-# 2. ORGANIZAÇÃO DOS PINOS
+## 2. TABELA COMPLETA DE PINOS (VERIFICADA EM `config.h`)
 
-
-## Comunicação I2C
-
-
-Utilizada por:
-
-- OLED;
-- RTC DS3231.
-
-
-| Função | GPIO |
-|---|---|
-| SDA | 21 |
-| SCL | 22 |
-
-
-Observação:
-
-Todos os dispositivos I2C compartilham o mesmo barramento.
-
-
-Exemplo:
-
-
-ESP32
-
-GPIO21 -------- SDA OLED
-              |
-              SDA RTC
-
-
-GPIO22 -------- SCL OLED
-              |
-              SCL RTC
-
-
+| GPIO | Periférico / Função | Direção / Tipo | Observações Técnicas |
+|---|---|---|---|
+| **GPIO 4** | **DHT22** (`DATA`) | Digital Bidirecional | Temp. e Umidade do Ar (VCC = 3,3 V) |
+| **GPIO 5** | **TFT 2.8"** (`TFT_CS`) | SPI Chip Select | Pull-up / HIGH no boot; driver `ST7789` |
+| **GPIO 13** | **DS18B20** (`DATA`) | OneWire | **Resistor pull-up 4,7 kΩ** entre GPIO 13 e 3,3 V |
+| **GPIO 14** | **Relé 1 — Bomba de Água** | Saída Digital (Low-Trigger) | `HIGH` no boot (desligado); `LOW` aciona |
+| **GPIO 15** | **MicroSD** (`SD_CS`) | SPI Chip Select | Compartilha barramento VSPI; HIGH no boot |
+| **GPIO 16** | **Relé 2 — Bomba de Ar (DWC)** | Saída Digital (Low-Trigger) | Contínua 24h (desliga se nível crítico) |
+| **GPIO 17** | **Relé 3 — Iluminação LED Grow** | Saída Digital (Low-Trigger) | Controlada por fotoperíodo RTC / Manual |
+| **GPIO 18** | **SPI `SCK`** (TFT + Touch + SD) | SPI Clock | Barramento VSPI (20 MHz TFT / 2,5 MHz Touch) |
+| **GPIO 19** | **SPI `MISO`** (TFT + Touch + SD) | SPI Data In | Leitura do Touch `XPT2046` e MicroSD |
+| **GPIO 21** | **I2C `SDA`** (RTC DS3231) | I2C Data | Barramento I2C padrão (3,3 V) |
+| **GPIO 22** | **I2C `SCL`** (RTC DS3231) | I2C Clock | Barramento I2C padrão (3,3 V) |
+| **GPIO 23** | **SPI `MOSI`** (TFT + Touch + SD) | SPI Data Out | Escrita de vídeo no TFT, Touch e MicroSD |
+| **GPIO 25** | **TFT 2.8"** (`TFT_DC`) | Saída Digital | Data/Command do controlador `ST7789` |
+| **GPIO 26** | **TFT 2.8"** (`TFT_RST`) | Saída Digital | Reset por hardware do display TFT |
+| **GPIO 27** | **Relé 4 — Exaustor / Fan** | Saída Digital (Low-Trigger) | Aciona por calor/umidade com histerese |
+| **GPIO 32** | **Boia Magnética de Nível** | Entrada `INPUT_PULLUP` | Conectar entre GPIO 32 e `GND` (`LOW` = Nível OK) |
+| **GPIO 33** | **Touchscreen** (`TOUCH_CS`) | SPI Chip Select | Controlador `XPT2046` (no mesmo barramento SPI) |
+| **GPIO 34** | **Sensor de pH** (`Po`) | Entrada Analógica `ADC1_CH6` | Somente entrada; **usar divisor resistivo p/ ≤ 3,3 V** |
+| **GPIO 35** | **Sensor EC/TDS** (`AOUT`) | Entrada Analógica `ADC1_CH7` | Somente entrada; ADC1 funciona simultâneo ao Wi-Fi |
 
 ---
 
-# 3. SENSOR DE TEMPERATURA E UMIDADE
+## 3. POR QUE ADC1 (GPIOs 34 e 35) É OBRIGATÓRIO?
 
-
-## DHT22
-
-
-Função:
-
-Temperatura do ambiente.
-
-Umidade relativa.
-
-
-Comunicação:
-
-Digital.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| DATA | GPIO 4 |
-| VCC | 3.3V |
-| GND | GND |
-
-
+No ESP32, o conversor **ADC2** fica indisponível enquanto o rádio **Wi-Fi** está ativo. Como a Horta do Futuro V2.0 opera com Web App Wi-Fi embarcado 24h, os sensores analógicos (pH e EC) foram alocados exclusivamente nos pinos **GPIO 34 e GPIO 35 (ADC1)**, garantindo leituras estáveis sem conflito com o Wi-Fi.
 
 ---
 
-# 4. SENSOR DE TEMPERATURA DA ÁGUA
+## 4. BARRAMENTO SPI COMPARTILHADO (TFT + TOUCH + MICROSD)
 
+Os três dispositivos compartilham `SCK (18)`, `MISO (19)` e `MOSI (23)`, diferenciados pelos seus pinos `CS` individuais:
 
-## DS18B20 Impermeável
+- `TFT_CS = 5`
+- `TOUCH_CS = 33`
+- `SD_CS = 15`
 
-
-Função:
-
-Temperatura da solução nutritiva.
-
-
-Comunicação:
-
-OneWire.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| DATA | GPIO 5 |
-| VCC | 3.3V |
-| GND | GND |
-
-
-
-Observação:
-
-Necessita resistor pull-up de 4.7kΩ entre DATA e VCC.
-
-
+No `setup()`, o firmware coloca os três pinos `CS` em `HIGH` antes de inicializar qualquer periférico e mantém `#define SUPPORT_TRANSACTIONS` ativo em `TFT_eSPI/User_Setup.h`, evitando colisões no barramento SPI.
 
 ---
 
-# 5. SENSOR DE pH
-
-
-## Módulo Sensor de pH
-
-
-Função:
-
-Medição da acidez da solução nutritiva.
-
-
-Tipo:
-
-Analógico.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| Saída analógica | GPIO 34 |
-| VCC | 5V |
-| GND | GND |
-
-
-
-Observação:
-
-
-GPIO34 é entrada analógica somente.
-
-
-Ideal para leitura de sensores.
-
-
----
-
-# 6. SENSOR EC/TDS
-
-
-## Sensor de Condutividade Elétrica
-
-
-Função:
-
-Medição da concentração de nutrientes.
-
-
-Tipo:
-
-Analógico.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| Saída analógica | GPIO 35 |
-| VCC | 3.3V/5V |
-| GND | GND |
-
-
-
-Observação:
-
-
-GPIO35 é entrada analógica somente.
-
-
----
-
-# 7. SENSOR DE NÍVEL
-
-
-## XKC-Y25-NPN
-
-
-Função:
-
-Detectar nível do reservatório.
-
-
-Tipo:
-
-Saída digital.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| Sinal | GPIO 27 |
-| VCC | 5V |
-| GND | GND |
-
-
-
-Observação:
-
-
-Como o sensor trabalha em 5V, deve ser verificada a saída NPN para não aplicar tensão superior a 3.3V no ESP32.
-
-
-Pode ser necessário:
-
-- divisor resistivo;
-- transistor;
-- módulo adaptador.
-
-
----
-
-# 8. MÓDULO RELÉS
-
-
-## Relé 4 canais
-
-
-Função:
-
-Controle dos equipamentos.
-
-
-Canais:
-
-
-| Equipamento | GPIO |
-|-|-|
-| Luz | GPIO16 |
-| Ventilação | GPIO17 |
-| Bomba | GPIO26 |
-| Reserva | GPIO25 |
-
-
-
-Observação:
-
-
-Relés devem possuir alimentação separada quando necessário.
-
-
----
-
-# 9. RTC
-
-
-## DS3231
-
-
-Função:
-
-Relógio de tempo real.
-
-
-Comunicação:
-
-I2C.
-
-
-Ligação:
-
-
-| Função | ESP32 |
-|-|-|
-| SDA | GPIO21 |
-| SCL | GPIO22 |
-
-
-
----
-
-# 10. CARTÃO SD
-
-
-## Módulo Micro SD
-
-
-Comunicação:
-
-SPI.
-
-
-Pinos:
-
-
-| Função | GPIO |
-|-|-|
-| CS | GPIO13 |
-| MOSI | GPIO23 |
-| MISO | GPIO19 |
-| SCK | GPIO18 |
-
-
-
----
-
-# 11. BOTÕES DE INTERFACE
-
-
-Controle do menu.
-
-
-Sugestão:
-
-
-| Botão | GPIO |
-|-|-|
-| Cima | GPIO32 |
-| Baixo | GPIO33 |
-| OK | GPIO14 |
-| Voltar | GPIO12 |
-
-
-
----
-
-# 12. RESUMO GERAL
-
-
-| Dispositivo | GPIO |
-|-|-|
-| DHT22 | 4 |
-| DS18B20 | 5 |
-| pH | 34 |
-| EC/TDS | 35 |
-| Nível | 27 |
-| Relé Luz | 16 |
-| Relé Ventilador | 17 |
-| Relé Bomba | 26 |
-| OLED SDA | 21 |
-| OLED SCL | 22 |
-| SD CS | 13 |
-| SD MOSI | 23 |
-| SD MISO | 19 |
-| SD CLK | 18 |
-
-
-
----
-
-# 13. REGRAS DE HARDWARE
-
-
-## Segurança
-
-
-A parte elétrica deve ser fisicamente separada da parte hidráulica.
-
-
-A caixa deve possuir:
-
-
-- fusível de entrada;
-- chave geral;
-- bornes;
-- organização dos cabos;
-- proteção contra umidade.
-
-
----
-
-# 14. EXPANSÃO FUTURA
-
-
-Possíveis recursos:
-
-
-- câmera;
-- TFT;
-- ESP32 adicional;
-- sensores extras;
-- comunicação WiFi;
-- aplicativo.
-
-
----
-
-# FIM DO DOCUMENTO
+## 5. CONFIGURAÇÃO VALIDADA DO `TFT_eSPI/User_Setup.h` (TPM408-2.8)
+
+```cpp
+#define ST7789_DRIVER
+#define TFT_WIDTH  240
+#define TFT_HEIGHT 320
+#define TFT_INVERSION_OFF
+#define TFT_MISO 19
+#define TFT_MOSI 23
+#define TFT_SCLK 18
+#define TFT_CS    5
+#define TFT_DC   25
+#define TFT_RST  26
+#define TOUCH_CS 33
+#define SPI_FREQUENCY       20000000
+#define SPI_READ_FREQUENCY  16000000
+#define SPI_TOUCH_FREQUENCY  2500000
+#define SUPPORT_TRANSACTIONS
+```
+
+> **Atenção:** Manter apenas `#define ST7789_DRIVER` habilitado (nunca habilitar `ILI9341_DRIVER` junto) e usar `ROTACAO_TELA = 1` (paisagem 320×240) no `config.h`.

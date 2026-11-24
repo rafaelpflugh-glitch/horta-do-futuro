@@ -73,8 +73,8 @@ class Horta:
         self.offset_ph = 0.0
         self.fator_ec = 1.0
 
-        # Endpoint do ESP32 (Modo Físico)
-        self.esp32_ip = "http://192.168.4.1/config"
+        # Endpoint do ESP32 (Modo Físico via Wi-Fi / API REST)
+        self.esp32_ip = "http://192.168.4.1/api/cmd"
 
         # Relógio
         self.relogio = RelogioVirtual(hora=13, minuto=0)
@@ -138,6 +138,13 @@ class Horta:
         self.dimmer_manual_nivel = float(valor)
         if self.modo_dimmer_manual and self.iluminacao:
             self.intensidade_iluminacao_pwm = int(self.dimmer_manual_nivel)
+
+    def definir_volume_reservatorio(self, litros):
+        litros = max(0.5, min(500.0, float(litros)))
+        self.capacidade_reservatorio_ml = litros * 1000.0
+        self.volume_solucao_ml = self.capacidade_reservatorio_ml * (self.nivel_agua / 100.0)
+        if hasattr(self, "config"):
+            self.config.volume_litros = litros
 
     def alterar_nivel_agua(self, valor):
         valor = float(valor)
@@ -279,10 +286,31 @@ class Horta:
 
     def sincronizar_com_esp32(self):
         try:
-            payload = json.dumps(self.config.snapshot()).encode("utf-8")
+            pacote = {
+                "cmd": "set_config",
+                "cultura": getattr(self.config, "nome", self.cultivo),
+                "fase": self.config.fase,
+                "ph_min": self.config.ph_min,
+                "ph_max": self.config.ph_max,
+                "ec_min": self.config.ec_min,
+                "ec_max": self.config.ec_max,
+                "temp_ar_min": self.config.temperatura_ar_min,
+                "temp_ar_max": self.config.temperatura_ar_max,
+                "temp_agua_min": self.config.temperatura_agua_min,
+                "temp_agua_max": self.config.temperatura_agua_max,
+                "umidade_min": self.config.umidade_ar_min,
+                "umidade_max": self.config.umidade_ar_max,
+                "fotoperiodo": self.config.fotoperiodo_horas,
+                "inicio_luz": self.config.inicio_luz_hora,
+                "inicio_minuto": self.config.inicio_luz_minuto,
+                "bomba_on": getattr(self.config, "bomba_on_min", self.bomba_agua_liga_min),
+                "bomba_off": getattr(self.config, "bomba_off_min", self.bomba_agua_desliga_min),
+                "volume_litros": getattr(self.config, "volume_litros", self.capacidade_reservatorio_ml / 1000.0),
+            }
+            payload = json.dumps(pacote).encode("utf-8")
             req = urllib.request.Request(
-                self.esp32_ip, 
-                data=payload, 
+                self.esp32_ip,
+                data=payload,
                 headers={"Content-Type": "application/json"}
             )
             with urllib.request.urlopen(req, timeout=2) as response:
@@ -316,67 +344,59 @@ class Horta:
         self.bomba = False
 
     def diagnosticar(self, minutos_decorridos=0):
-        taxa_estresse = 0.0
+        # Fórmula unificada nas 3 interfaces (ESP32, Gêmeo Python e Web App):
+        # Pesos: pH=25, EC=25, Nível=20, TempAr=10, TempAgua=10, Umidade=10 (Total = 100 pts)
         self.alertas = []
-
-        if self.saude <= 0:
-            self.saude = 0.0
-            self.status = "PLANTA MORTA"
-            self.alertas = ["🚨 Cultivo perdido por estresse severo!"]
-            return 0.0
+        pontos = 100.0
 
         if self.nivel_agua <= 0:
-            taxa_estresse += 0.20
+            pontos -= 20.0
             self.alertas.append("⚠️ Sem água no reservatório")
         elif self.nivel_agua <= 20:
-            taxa_estresse += 0.05
+            pontos -= 20.0
             self.alertas.append("⚠️ Nível de água baixo")
 
         if self.ph < self.config.ph_min:
-            taxa_estresse += 0.05
+            pontos -= 25.0
             self.alertas.append("⚠️ pH ácido (Necessita pH Up)")
         elif self.ph > self.config.ph_max:
-            taxa_estresse += 0.05
+            pontos -= 25.0
             self.alertas.append("⚠️ pH alcalino (Necessita pH Down)")
 
         if self.ec < self.config.ec_min:
-            taxa_estresse += 0.05
+            pontos -= 25.0
             self.alertas.append("⚠️ Falta nutrientes (Adicione Fertilizante)")
         elif self.ec > self.config.ec_max:
-            taxa_estresse += 0.06
+            pontos -= 25.0
             self.alertas.append("⚠️ Excesso de sais (Adicione água pura)")
 
         if self.temperatura_ar < self.config.temperatura_ar_min or self.temperatura_ar > self.config.temperatura_ar_max:
-            taxa_estresse += 0.04
+            pontos -= 10.0
             self.alertas.append("⚠️ Temp. do ar inadequada")
 
+        if self.umidade_ar < self.config.umidade_ar_min or self.umidade_ar > self.config.umidade_ar_max:
+            pontos -= 10.0
+            self.alertas.append("⚠️ Umidade do ar inadequada")
+
         if self.temperatura_agua < self.config.temperatura_agua_min or self.temperatura_agua > self.config.temperatura_agua_max:
-            taxa_estresse += 0.08
+            pontos -= 10.0
             self.alertas.append("⚠️ Temp. da água inadequada")
 
-        if taxa_estresse > 0:
-            fator_tempo = max(1.0, minutos_decorridos)
-            dano = taxa_estresse * fator_tempo * 1.5
-            self.saude = max(0.0, self.saude - dano)
-        else:
-            if minutos_decorridos > 0:
-                self.saude = min(100.0, self.saude + (0.05 * minutos_decorridos))
+        self.saude = max(0.0, pontos)
 
-        if self.saude <= 0:
-            self.status = "PLANTA MORTA"
-        elif self.saude < 25:
-            self.status = "CRÍTICO"
-        elif self.saude < 60:
-            self.status = "ATENÇÃO"
-        elif self.saude < 85:
+        if self.saude >= 90:
+            self.status = "EXCELENTE"
+        elif self.saude >= 70:
             self.status = "BOA"
+        elif self.saude >= 50:
+            self.status = "ATENÇÃO"
         else:
-            self.status = "SAUDÁVEL"
+            self.status = "CRÍTICO"
 
         return round(self.saude, 1)
 
     def executar_automacao(self):
-        # 1. Lógica do Exaustor (Respeita modo_exaustor: 0=AUTO, 1=ON, 2=OFF)
+        # 1. Lógica do Exaustor com histerese (-2.0°C / -5.0%) — idêntica ao ESP32
         limite_temp = getattr(self.config, "temperatura_ar_max", self.temp_exaustor_on)
         limite_umid = getattr(self.config, "umidade_ar_max", 80.0)
         if self.modo_exaustor == 1:
@@ -386,14 +406,11 @@ class Horta:
         else:
             if self.temperatura_ar > limite_temp or self.umidade_ar > limite_umid:
                 self.ligar_ventilacao_exaustor()
-            else:
+            elif self.temperatura_ar <= (limite_temp - 2.0) and self.umidade_ar <= (limite_umid - 5.0):
                 self.desligar_ventilacao_exaustor()
 
-        # 2. Lógica da Fan de Insuflação
-        if self.temperatura_ar > self.temp_insuflador_on or self.umidade_ar > 75.0:
-            self.ligar_ventilacao_insuflador()
-        else:
-            self.desligar_ventilacao_insuflador()
+        # Espelha estado único de ventilação (hardware possui 1 canal de relé de exaustão no GPIO 27)
+        self.ventilacao_insuflador = self.ventilacao_exaustor
 
         # 3. Lógica das Bombas DWC (Água e Aeração com proteção de nível crítico)
         nivel_critico = self.nivel_agua <= 10.0

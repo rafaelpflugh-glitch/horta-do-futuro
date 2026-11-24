@@ -373,6 +373,7 @@ class ConfiguracaoCultivo:
         self.fan_exaustao_trigger = float(temperatura_ar_max)
         self.fan_insuflacao_trigger = max(18.0, float(temperatura_ar_max) - 2.0)
         self.dia_atual = 0
+        self.volume_litros = 10.0
 
     # ======================================================
     # CONVERTER DICT → ReceitaFase

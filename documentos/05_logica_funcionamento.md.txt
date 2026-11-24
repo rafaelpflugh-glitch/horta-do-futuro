@@ -1,710 +1,107 @@
-# HORTA DO FUTURO
+# HORTA DO FUTURO — Lógica de Funcionamento e Controle (V2.0)
 
-# Lógica de Funcionamento do Sistema
-
-## Documento de Inteligência e Controle
-
-Versão:
-V1.0
-
+## Regras Unificadas de Diagnóstico, Automação DWC, Persistência e Segurança
 
 ---
 
-# 1. INTRODUÇÃO
+## 1. CICLO DE OPERAÇÃO DO ESP32
 
+O firmware executa um laço principal **não-bloqueante**:
 
-A Horta do Futuro foi desenvolvida com o conceito de um computador de plantas.
-
-O sistema não deve apenas coletar informações, mas interpretar as condições do ambiente e fornecer respostas úteis ao usuário.
-
-
-O funcionamento é baseado em cinco etapas:
-
-MEDIR
-
-↓
-
-PROCESSAR
-
-↓
-
-INTERPRETAR
-
-↓
-
-DECIDIR
-
-↓
-
-AGIR
-
-
+1. **Tempo real contínuo (`loop()`):**
+   - Atende requisições HTTP do Web App / PWA (`atualizarRedeWiFi()`);
+   - Lê toques no display TFT 2.8" (`atualizarDisplay()`);
+   - Processa comandos JSON recebidos pela porta USB Serial (`receberComandosJSON()`).
+2. **Ciclo periódico a cada 2 segundos (`executarCiclo()`):**
+   - Atualiza data/hora via RTC DS3231 (com incremento automático de `diaCultivo` à meia-noite e gravação na NVS);
+   - Lê todos os sensores (DHT22, DS18B20, boia magnética com debounce, pH e EC);
+   - Executa o **Motor de Diagnóstico Unificado** (cálculo do Índice de Saúde e alertas);
+   - Executa o **Controlador de Automação DWC** (iluminação, exaustor com histerese, bomba de ar e bomba de água);
+   - Registra ponto no histórico circular (gráficos do TFT e Web App), atualiza o TFT, envia telemetria JSON pela USB e grava no Cartão MicroSD (`/telemetria.csv`).
 
 ---
 
-# 2. CICLO PRINCIPAL DE FUNCIONAMENTO
+## 2. CONFIABILIDADE E FILTRAGEM DE SENSORES
 
-
-O ESP32 executa continuamente um ciclo:
-
-
-
-Inicialização
-
-↓
-
-Carregar configuração
-
-↓
-
-Identificar cultivo ativo
-
-↓
-
-Ler sensores
-
-↓
-
-Validar dados
-
-↓
-
-Calcular saúde
-
-↓
-
-Gerar diagnóstico
-
-↓
-
-Atualizar display
-
-↓
-
-Executar automação
-
-↓
-
-Registrar dados
-
-↓
-
-Repetir
-
-
+- **Boia Magnética (`sensor_nivel.h`):** implementa **debounce de 3 leituras consecutivas** (6 segundos no ciclo de 2 s). Oscilações momentâneas causadas pelas bolhas da pedra porosa no DWC são ignoradas, evitando desligamento falso das bombas.
+- **Detecção de Sensor Offline (`sensor_temperatura.h`):**
+  - **DHT22:** valida `!isnan`, temperatura entre `-10 °C` e `80 °C` e umidade entre `0%` e `100%`. Após **3 falhas consecutivas**, marca `dhtOnline = false` e gera alerta `[DHT22 Offline]`.
+  - **DS18B20:** descarta leituras de erro (`-127 °C` desconectado ou `85 °C` reset de energia). Após **3 falhas consecutivas**, marca `ds18Online = false` e gera alerta `[DS18B20 Offline]`.
+- **pH e EC (`sensor_ph.h`, `sensor_ec.h`):** aplicam média de amostras analógicas, offset/fator calibráveis pelo usuário (salvos na NVS) e compensação de temperatura da água no cálculo de EC.
 
 ---
 
-# 3. PERFIL DE CULTIVO
+## 3. FÓRMULA UNIFICADA DO ÍNDICE DE SAÚDE (0–100%)
 
+A fórmula é **100% idêntica** nas três interfaces (**ESP32/TFT**, **Web App Mobile** e **Gêmeo Digital Python**):
 
-A Horta do Futuro trabalha com perfis configuráveis.
+| Condição Fora da Faixa Ideal da Cultura Ativa | Penalidade |
+|---|---|
+| pH abaixo de `phMin` ou acima de `phMax` | **-25 pontos** |
+| EC abaixo de `ecMin` ou acima de `ecMax` | **-25 pontos** |
+| Nível de água crítico / baixo (`≤ 20%` ou boia aberta) | **-20 pontos** |
+| Temperatura do ar fora de `[tempArMin, tempArMax]` | **-10 pontos** |
+| Temperatura da água fora de `[tempAguaMin, tempAguaMax]` | **-10 pontos** |
+| Umidade relativa do ar fora de `[umidadeMin, umidadeMax]` | **-10 pontos** |
+| Sensor físico offline no ESP32 (`DHT22` ou `DS18B20`) | **-10 pontos cada** |
 
+*Total de variáveis biológicas = 100 pontos (mínimo limitado a 0%).*
 
-Cada perfil contém:
+### Classificação Visual Unificada
 
-
-- nome da planta;
-- temperatura ideal;
-- umidade ideal;
-- pH ideal;
-- EC ideal;
-- fotoperíodo;
-- limites de alerta.
-
-
----
-
-# Exemplo de perfil
-
-
-## ALFACE
-
-
-
-Nome:
-
-Alface
-
-Temperatura ideal:
-
-18°C a 26°C
-
-pH:
-
-5.5 a 6.5
-
-EC:
-
-1.0 a 1.8 mS/cm
-
-Fotoperíodo:
-
-16 horas luz
-
-8 horas escuro
-
-
+| Faixa de Saúde | Status | Cor nas Interfaces |
+|---|---|---|
+| **90% a 100%** | `EXCELENTE` | Verde (`#10B981` / `COR_VERDE`) |
+| **70% a 89%** | `BOA` | Verde (`#10B981` / `COR_VERDE`) |
+| **50% a 69%** | `ATENÇÃO` | Âmbar / Laranja (`#F59E0B` / `COR_AVISO`) |
+| **0% a 49%** | `CRÍTICO` | Vermelho (`#EF4444` / `COR_ALERTA`) + alerta ativo no celular |
 
 ---
 
-## MANJERICÃO
+## 4. REGRAS DE AUTOMAÇÃO DOS 4 RELÉS
 
+### Inicialização Segura (*Safe-Boot*)
+Em `iniciarAutomacao()`, os quatro pinos de relé recebem `digitalWrite(pino, HIGH)` **antes** de `pinMode(pino, OUTPUT)`, impedindo acionamento indesejado (pulso espúrio) de bombas ou lâmpadas durante o boot do ESP32.
 
+### Relé 3 — Iluminação Grow LED (`GPIO 17`)
+- **Modo `AUTO` (0):** aciona conforme o fotoperíodo da cultura (`horaInicioLuz:minutoInicioLuz` + duração `horasLuz`), suportando inclusive janelas que atravessam a meia-noite;
+- **Modo `ON` (1) / `OFF` (2):** acionamento manual forçado.
 
-Nome:
+### Relé 4 — Exaustor / Ventilação (`GPIO 27`) com Histerese Real
+- **Modo `AUTO` (0):**
+  - **LIGA** quando `temperaturaAr > tempArMax` **OU** `umidadeAr > umidadeMax`;
+  - **DESLIGA** somente quando `temperaturaAr <= (tempArMax - 2,0 °C)` **E** `umidadeAr <= (umidadeMax - 5,0 %)`.
+  - A banda morta de `-2 °C / -5%` evita chaveamento repetitivo (*chattering*) que desgasta os contatos do relé.
+- **Modo `ON` (1) / `OFF` (2):** acionamento manual forçado.
 
-Manjericão
+### Relé 2 — Bomba de Ar / Oxigenador DWC (`GPIO 16`)
+- Permanece **ligada continuamente (24h)** para manter oxigênio dissolvido elevado nas raízes submersas;
+- Desliga automaticamente em condição de **nível crítico de água** (proteção do sistema).
 
-Temperatura:
-
-20°C a 30°C
-
-pH:
-
-5.5 a 6.8
-
-EC:
-
-1.0 a 2.0 mS/cm
-
-Fotoperíodo:
-
-14 horas luz
-
-10 horas escuro
-
-
+### Relé 1 — Bomba Submersa de Circulação (`GPIO 14`)
+- **Proteção Prioritária:** se o sensor de boia indicar nível crítico (após debounce), a bomba é **desligada imediatamente** (mesmo em modo Manual ON), evitando queima por trabalho a seco;
+- **Modo `AUTO` (0):** opera em ciclo temporizado configurável (`bombaOnMin` minutos ligada / `bombaOffMin` minutos em pausa);
+- **Modo `ON` (1) / `OFF` (2):** acionamento manual (sempre subordinado à proteção de nível).
 
 ---
 
-# 4. LEITURA DOS SENSORES
+## 5. CÁLCULO DE DOSAGEM NUTRICIONAL POR VOLUME
 
+O volume do reservatório (`volume_litros`, configurável de `0,5 L` a `500 L`) entra diretamente na recomendação de manejo:
 
-Cada sensor possui uma função específica.
-
-
----
-
-# Temperatura do ar
-
-
-Sensor:
-
-DHT22
-
-
-Utilizado para:
-
-
-- avaliar conforto térmico;
-- controlar ventilação.
-
+- **Volume útil estimado:** `V_atual = (nivel_agua / 100) × volume_litros`
+- **Fertilizante A+B (g):** `max(0, EC_alvo - EC_atual) × taxa_g_por_L × V_atual`
+- **Correção de pH (mL):** proporcional ao desvio `|pH_atual - pH_alvo| × 0,5 mL/L × V_atual` (quando o desvio supera `±0,2 pH`).
 
 ---
 
-# Temperatura da água
+## 6. PERSISTÊNCIA EM MEMÓRIA NÃO-VOLÁTIL (NVS)
 
+Toda alteração realizada via **Touchscreen TFT**, **Web App Wi-Fi** ou **Gêmeo Digital USB** é gravada imediatamente na flash NVS do ESP32 (`Preferences`, namespace `"horta_cfg"`):
 
-Sensor:
+- Cultura ativa, fase, todos os 10 limites biológicos, fotoperíodo, horários de luz, ciclo da bomba e volume do reservatório;
+- Modos dos atuadores (`AUTO/ON/OFF`);
+- Calibração dos sensores (`offsetPH`, `fatorEC`);
+- Contador de dias do cultivo (`diaCultivo`).
 
-DS18B20
-
-
-Utilizado para:
-
-
-- avaliar solução nutritiva;
-- evitar condições inadequadas para raízes.
-
-
----
-
-# pH
-
-
-Sensor:
-
-Módulo de pH
-
-
-Utilizado para:
-
-
-- verificar disponibilidade dos nutrientes.
-
-
----
-
-# EC/TDS
-
-
-Sensor:
-
-Condutividade elétrica
-
-
-Utilizado para:
-
-
-- avaliar concentração de nutrientes.
-
-
----
-
-# Nível
-
-
-Sensor:
-
-XKC-Y25
-
-
-Utilizado para:
-
-
-- identificar falta de solução.
-
-
----
-
-# 5. ÍNDICE DE SAÚDE DO CULTIVO
-
-
-A Horta do Futuro possui um sistema de avaliação.
-
-
-O índice varia de:
-
-
-
-0%
-
-até
-
-100%
-
-
-
-Quanto maior o valor, melhores as condições.
-
-
----
-
-# Cálculo inicial
-
-
-Peso dos parâmetros:
-
-
-
-Temperatura:
-
-20%
-
-pH:
-
-30%
-
-EC:
-
-30%
-
-Nível:
-
-10%
-
-Umidade:
-
-10%
-
-
-
----
-
-# Exemplo
-
-
-Dados:
-
-
-
-Temperatura:
-
-24°C
-
-pH:
-
-6.1
-
-EC:
-
-1.4
-
-Nível:
-
-OK
-
-
-
-Resultado:
-
-
-
-Saúde:
-
-94%
-
-STATUS:
-
-Excelente
-
-
-
----
-
-# 6. CLASSIFICAÇÃO DO CULTIVO
-
-
-## 90% - 100%
-
-
-Estado:
-
-Excelente
-
-
-Mensagem:
-
-
-"Ambiente ideal para desenvolvimento."
-
-
----
-
-## 70% - 89%
-
-
-Estado:
-
-Bom
-
-
-Mensagem:
-
-
-"Pequenas correções podem melhorar o cultivo."
-
-
----
-
-## 50% - 69%
-
-
-Estado:
-
-Atenção
-
-
-Mensagem:
-
-
-"Condições fora do ideal."
-
-
----
-
-## Menor que 50%
-
-
-Estado:
-
-Crítico
-
-
-Mensagem:
-
-
-"Intervenção necessária."
-
-
----
-
-# 7. SISTEMA DE DIAGNÓSTICO
-
-
-O sistema converte dados em mensagens.
-
-
-Exemplos:
-
-
----
-
-## pH alto
-
-
-Condição:
-
-
-
-pH > limite máximo
-
-
-
-Diagnóstico:
-
-
-
-pH elevado.
-
-Verificar solução nutritiva.
-
-
-
----
-
-## Temperatura elevada
-
-
-Condição:
-
-
-
-Temperatura > limite
-
-
-
-Diagnóstico:
-
-
-
-Temperatura acima do recomendado.
-
-Melhorar ventilação.
-
-
-
----
-
-## Nível baixo
-
-
-Condição:
-
-
-
-Sensor nível ativo
-
-
-
-Diagnóstico:
-
-
-
-Reservatório necessita verificação.
-
-
-
----
-
-# 8. AUTOMAÇÃO
-
-
-## Iluminação
-
-
-Controle:
-
-
-Baseado no horário.
-
-
-Exemplo:
-
-
-
-06:00
-
-Liga LED
-
-22:00
-
-Desliga LED
-
-
-
----
-
-# Ventilação
-
-
-Controle:
-
-
-Baseado na temperatura.
-
-
-Exemplo:
-
-
-
-Temperatura > 28°C
-
-Liga ventilação
-
-Temperatura < 25°C
-
-Desliga
-
-
-
----
-
-# Oxigenação
-
-
-Controle:
-
-
-Bomba de ar.
-
-
-Exemplo:
-
-
-
-15 minutos ligada
-
-15 minutos desligada
-
-
-
----
-
-# 9. MODOS DE OPERAÇÃO
-
-
-A Horta do Futuro terá três modos.
-
-
----
-
-# Modo Automático
-
-
-O sistema decide ações baseado nos parâmetros.
-
-
----
-
-# Modo Manual
-
-
-Usuário controla:
-
-
-- luz;
-- bomba;
-- ventilação.
-
-
----
-
-# Modo Diagnóstico
-
-
-Utilizado para testes.
-
-
-Mostra:
-
-
-- valores dos sensores;
-- estado dos relés;
-- comunicação.
-
-
----
-
-# 10. INTERFACE DO USUÁRIO
-
-
-Tela principal:
-
-
-
-HORTA DO FUTURO
-
-ALFACE
-
-Saúde:
-94%
-
-Temp:
-24°C
-
-pH:
-6.1
-
-Água:
-OK
-
-
-
----
-
-Menu:
-
-
-
-Cultivo
-
-Sensores
-
-Saúde
-
-Diagnóstico
-
-Configuração
-
-
-
----
-
-# 11. FUTURA INTELIGÊNCIA ARTIFICIAL
-
-
-A arquitetura permite uma evolução para um assistente inteligente.
-
-
-O sistema poderá:
-
-
-- interpretar histórico;
-- sugerir ajustes;
-- comparar cultivos;
-- auxiliar operadores.
-
-
-O objetivo futuro é criar um supervisor digital do cultivo.
-
-
----
-
-# 12. FILOSOFIA DO SISTEMA
-
-
-A Horta do Futuro não substitui o conhecimento humano.
-
-Ela transforma dados técnicos em informações compreensíveis.
-
-
-O usuário deixa de apenas observar uma planta.
-
-Ele passa a compreender o ambiente onde ela vive.
-
-
----
-
-# FIM DO DOCUMENTO
+Em caso de queda de energia, o ESP32 reinicia restaurando automaticamente a receita e a calibração exatas sem necessidade de reconfiguração manual.

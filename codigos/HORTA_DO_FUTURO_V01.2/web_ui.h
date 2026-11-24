@@ -38,13 +38,14 @@ const char MANIFEST_JSON[] PROGMEM = R"HORTA_MAN({
 
 //=================================================
 // INTERFACE WEB / PWA FIEL AO JANELA_PRINCIPAL.PY
-// Paleta exata: #02040A / #050B14 / #080E1A / #1E293B / #38BDF8 / #F59E0B / #10B981
+// Responsivo 100% Mobile (360px+) e Desktop
+// Paleta: #02040A / #050B14 / #080E1A / #1E293B / #38BDF8 / #F59E0B / #10B981
 //=================================================
 const char INDEX_HTML[] PROGMEM = R"HORTA_HTML(<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050B14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -75,13 +76,14 @@ const char INDEX_HTML[] PROGMEM = R"HORTA_HTML(<!DOCTYPE html>
   --theme:#38BDF8;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden}
 body{
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
   background:var(--bg);color:var(--text);min-height:100vh;
-  display:flex;overflow-x:hidden;
+  display:flex;
 }
 
-/* ==================== SIDEBAR ESQUERDA (290px) ==================== */
+/* ==================== SIDEBAR ESQUERDA (DESKTOP) ==================== */
 .sidebar{
   width:290px;min-width:290px;background:var(--panel);
   border-right:1px solid var(--border);
@@ -119,15 +121,16 @@ input[type=range].ctk-slider{
   border-radius:999px;background:var(--border);outline:none;margin:6px 0;
 }
 input[type=range].ctk-slider::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:16px;height:16px;
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;
   border-radius:50%;background:var(--text);cursor:pointer;border:2px solid var(--theme);
 }
 input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
 .time-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
 .ctk-btn{
-  height:36px;padding:0 14px;border-radius:6px;border:1px solid transparent;
+  min-height:36px;padding:7px 12px;border-radius:6px;border:1px solid transparent;
   font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:.15s;text-align:center;line-height:1.25;
 }
 .ctk-btn:active{transform:scale(.99)}
 .btn-dark{background:var(--nav-act);color:var(--text);border-color:var(--border)}
@@ -144,19 +147,23 @@ input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
 .btn-emerald{background:var(--green);color:#fff}
 
 /* ==================== CONTAINER PRINCIPAL ==================== */
-.main-container{flex:1;display:flex;flex-direction:column;min-width:0}
+.main-container{flex:1;display:flex;flex-direction:column;min-width:0;max-width:100%}
 .header{
-  height:65px;min-height:65px;background:var(--panel);
+  min-height:60px;background:var(--panel);
   border-bottom:1px solid var(--border);
-  padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   position:sticky;top:0;z-index:30;
 }
-.status-esp{font-size:13px;font-weight:700;color:var(--theme);display:flex;align-items:center;gap:8px}
-.switch-wrap{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.status-esp{
+  font-size:13px;font-weight:700;color:var(--theme);
+  display:flex;align-items:center;gap:6px;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.switch-wrap{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;flex-shrink:0}
 .switch-wrap span{font-size:13px;font-weight:700;color:var(--muted)}
 .sw-track{
   width:44px;height:22px;border-radius:999px;background:var(--border);
-  position:relative;transition:.2s;
+  position:relative;transition:.2s;flex-shrink:0;
 }
 .sw-track.on{background:var(--blue)}
 .sw-thumb{
@@ -165,40 +172,49 @@ input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
 }
 .sw-track.on .sw-thumb{left:25px}
 
-.content-area{padding:24px 28px;flex:1}
-.tela{display:none}
+/* Barra compacta de Relógio/Simulador visível apenas no Mobile */
+.mobile-sim-bar{
+  display:none;background:var(--box);border-bottom:1px solid var(--border);
+  padding:8px 12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+}
+.mob-clock{font-size:12px;font-weight:700;color:var(--theme)}
+.mob-sim-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mob-sim-actions .ctk-btn{min-height:30px;padding:4px 9px;font-size:11px}
+
+.content-area{padding:22px 24px;flex:1;min-width:0;max-width:100%}
+.tela{display:none;min-width:0;max-width:100%}
 .tela.active{display:block}
-.page-title{font-size:24px;font-weight:700;color:var(--text)}
-.page-sub{font-size:14px;font-weight:700;color:var(--muted);margin-top:4px;margin-bottom:16px}
+.page-title{font-size:22px;font-weight:700;color:var(--text);line-height:1.25}
+.page-sub{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px;margin-bottom:14px;line-height:1.35}
 
 /* Cards padrão CustomTkinter (#050B14 com borda #1E293B e raio 14px) */
 .ctk-card{
   background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:18px 20px;
+  border-radius:14px;padding:16px 18px;min-width:0;max-width:100%;
 }
 .sec-label{font-size:12px;font-weight:700;color:var(--sec);text-transform:uppercase;letter-spacing:.4px}
 .sec-label.blue{color:var(--blue)}
 .sec-label.amber{color:var(--amber)}
 
 /* Layouts em Grid idênticos ao janela_principal.py */
-.dash-grid{display:grid;grid-template-columns:6fr 5fr;gap:20px;align-items:start}
-.dash-left{display:flex;flex-direction:column;gap:14px}
+.dash-grid{display:grid;grid-template-columns:6fr 5fr;gap:18px;align-items:start}
+.dash-left{display:flex;flex-direction:column;gap:14px;min-width:0}
 .saude-card{border-width:2px}
-.saude-row{display:flex;align-items:center;gap:18px;margin-top:8px;flex-wrap:wrap}
-.saude-pct{font-size:48px;font-weight:700;color:var(--green);line-height:1}
-.saude-txt{font-size:13px;color:var(--green);line-height:1.45;flex:1;min-width:200px;white-space:pre-line}
+.saude-row{display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap}
+.saude-pct{font-size:46px;font-weight:700;color:var(--green);line-height:1;flex-shrink:0}
+.saude-txt{font-size:13px;color:var(--green);line-height:1.45;flex:1;min-width:0;white-space:pre-line;word-break:break-word}
 
-.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .mini-card{
   background:var(--bg);border:1px solid var(--border);border-radius:10px;
-  padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:78px;
+  padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;min-height:74px;min-width:0;
 }
-.mini-title{font-size:12px;color:var(--muted)}
-.mini-val{font-size:20px;font-weight:700;text-align:right;margin-top:6px}
+.mini-title{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-val{font-size:19px;font-weight:700;text-align:right;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .act-row{
   background:var(--bg);border:1px solid var(--border);border-radius:8px;
-  padding:8px 14px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 12px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
 }
 .act-label{font-size:12px;font-weight:700;color:var(--text-2)}
 .seg-group{
@@ -206,7 +222,7 @@ input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
   background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:2px;gap:2px;
 }
 .seg-btn{
-  height:28px;border:none;border-radius:5px;background:transparent;
+  height:30px;border:none;border-radius:5px;background:transparent;
   color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
 }
 .seg-btn:hover{background:var(--border);color:var(--text)}
@@ -215,44 +231,51 @@ input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
 /* Coluna Direita: Sliders Slim Design */
 .slider-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .slider-card{
-  background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;
+  background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-width:0;
 }
-.slider-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--text-2)}
-.slider-val{font-size:13px;font-weight:700;color:var(--theme)}
-.slider-meta{font-size:10px;color:var(--sec);margin-top:2px}
+.slider-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text-2)}
+.slider-val{font-size:13px;font-weight:700;color:var(--theme);flex-shrink:0}
+.slider-meta{font-size:10.5px;color:var(--sec);margin-top:2px}
 
 /* Tela 2: Comparativo de Sincronia */
 .comp-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .comp-tab{
-  height:30px;padding:0 14px;border-radius:6px;border:none;
+  height:30px;padding:0 12px;border-radius:6px;border:none;
   background:var(--nav-act);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;
 }
 .comp-tab.active{background:var(--border);color:var(--amber)}
-.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .comp-row{
-  background:var(--bg);border-radius:8px;height:38px;padding:0 14px;
-  display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-2);
+  background:var(--bg);border-radius:8px;min-height:38px;padding:8px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;font-size:12px;color:var(--text-2);
 }
-.comp-row b{font-size:13px}
+.comp-row b{font-size:13px;flex-shrink:0}
 
-/* Tela 3: Calibração */
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items: stretch}
-.inner-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-top:14px}
-.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
-.form-row label{font-size:13px;font-weight:700;color:var(--text-2)}
+/* Tela 3 & 6: Duas Colunas e Formulários */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.inner-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;min-width:0}
+.form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;min-width:0}
+.form-row label{font-size:12.5px;font-weight:700;color:var(--text-2)}
 .ctk-input,.ctk-select{
-  height:38px;padding:0 12px;border-radius:6px;border:1px solid var(--border);
-  background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;outline:none;
+  height:38px;padding:0 10px;border-radius:6px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;
+  outline:none;max-width:100%;min-width:0;
 }
 .ctk-input:focus,.ctk-select:focus{border-color:var(--blue)}
+.inp-sm{width:96px;text-align:center}
+.inp-md{width:190px}
+.range-pair{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.range-pair .ctk-input{width:68px;text-align:center}
+.btn-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 
 /* Tela 4: Receitas & Cultivo (3 Colunas) */
-.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
-.field-block{margin-top:12px}
-.field-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:12px;color:var(--text-2)}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.field-block{margin-top:12px;min-width:0}
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;color:var(--text-2)}
 .guia-box{
   background:var(--box);border:1px solid var(--green);border-radius:10px;
-  padding:14px 16px;margin-top:18px;
+  padding:12px 14px;margin-top:16px;
 }
 .seg-fase{
   display:grid;grid-template-columns:repeat(3,1fr);
@@ -265,59 +288,95 @@ input[type=range].ctk-slider:disabled{opacity:.45;cursor:not-allowed}
 .seg-fase button.active{background:var(--blue);color:var(--bg)}
 .resumo-box{
   background:var(--bg);border:1px solid var(--border);border-radius:8px;
-  padding:12px 16px;margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text);
+  padding:12px 14px;margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text);
 }
-.resumo-pair{display:flex;justify-content:space-between;gap:8px}
+.resumo-pair{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 
 /* Tela 5: Gráficos & Logs */
-.charts-top{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
-canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border-radius:8px;margin-top:8px}
+.charts-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+canvas.plot{width:100%;max-width:100%;height:210px;display:block;background:var(--panel);border-radius:8px;margin-top:8px}
 
-/* Tela 6: Configurações ESP32 & Monitor Matrix */
+/* Tela 6: Monitor Matrix */
 .matrix-box{
   background:#000000;border:1px solid #003311;border-radius:8px;
-  color:#00FF66;font-family:Consolas,monospace;font-size:12.5px;
-  padding:14px;height:420px;overflow-y:auto;white-space:pre-wrap;line-height:1.45;margin-top:12px;
+  color:#00FF66;font-family:Consolas,monospace;font-size:12px;
+  padding:12px;height:390px;overflow-y:auto;overflow-x:hidden;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  line-height:1.45;margin-top:12px;max-width:100%;
 }
 
 /* Modais CustomTkinter */
 .modal-backdrop{
-  position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100;
-  display:none;align-items:center;justify-content:center;padding:16px;
+  position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:100;
+  display:none;align-items:center;justify-content:center;padding:12px;
 }
 .modal-backdrop.open{display:flex}
 .modal-win{
-  width:100%;max-width:430px;background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.8);
+  width:100%;max-width:430px;max-height:90vh;overflow-y:auto;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.8);
 }
-.modal-body{background:var(--box);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:12px 0}
+.modal-body{background:var(--box);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:12px 0}
 
 /* Barra Inferior Mobile */
 .mobile-nav{
   display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;
-  background:var(--panel);border-top:1px solid var(--border);
-  grid-template-columns:repeat(6,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+  background:rgba(5,11,20,.98);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  grid-template-columns:repeat(6,1fr);
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom));
 }
 .m-btn{
   border:none;background:transparent;color:var(--muted);padding:6px 2px;
   border-radius:8px;font-size:10px;font-weight:700;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-width:0;min-height:48px;
 }
+.m-btn span:first-child{font-size:16px;line-height:1}
 .m-btn.active{background:var(--nav-act);color:var(--theme)}
 
+/* ==================== RESPONSIVO TABLET & CELULAR ==================== */
 @media(max-width:1024px){
   .sidebar{display:none}
   .mobile-nav{display:grid}
-  body{padding-bottom:64px}
-  .content-area{padding:16px}
-  .header{padding:0 16px}
+  .mobile-sim-bar{display:flex}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   .dash-grid,.two-col,.three-col,.charts-top,.comp-grid{grid-template-columns:1fr}
+  .content-area{padding:14px}
+  .header{padding:10px 14px}
+}
+@media(max-width:560px){
+  .header{padding:8px 12px;min-height:52px}
+  .status-esp{font-size:11.5px}
+  .switch-wrap span{font-size:11.5px}
+  .content-area{padding:12px 10px}
+  .page-title{font-size:17px}
+  .page-sub{font-size:12px;margin-bottom:12px}
+  .ctk-card{padding:13px 12px;border-radius:12px}
+  .saude-pct{font-size:38px}
+  .saude-txt{font-size:12px}
+  .mini-grid{gap:8px}
+  .mini-card{padding:9px 10px;min-height:68px}
+  .mini-title{font-size:11px}
+  .mini-val{font-size:15.5px}
+  .act-row{flex-direction:column;align-items:stretch;gap:6px}
+  .seg-group{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+  .form-row{flex-direction:column;align-items:stretch;gap:5px}
+  .inp-sm,.inp-md{width:100%;text-align:left}
+  .range-pair{width:100%}
+  .range-pair .ctk-input{flex:1;width:100%}
+  .ctk-input,.ctk-select{font-size:15px}
+  .btn-grid-2{grid-template-columns:1fr}
+  canvas.plot{height:185px}
+  .matrix-box{height:260px;font-size:11px}
+  .comp-tab{padding:0 10px;font-size:11px;height:28px}
+  .m-btn{font-size:9px}
 }
 </style>
 </head>
 <body>
 
-<!-- ==================== SIDEBAR ESQUERDA ==================== -->
+<!-- ==================== SIDEBAR ESQUERDA (DESKTOP) ==================== -->
 <aside class="sidebar">
   <div>
     <div class="sb-top">
@@ -351,12 +410,32 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
 <!-- ==================== CONTAINER PRINCIPAL ==================== -->
 <div class="main-container">
   <header class="header">
-    <div id="lbl-status-esp" class="status-esp">● ESP32 REAL CONECTADO (Wi-Fi)</div>
-    <div class="switch-wrap" onclick="alternarModoHardware()">
-      <div id="sw-hw-top" class="sw-track on"><div class="sw-thumb"></div></div>
-      <span>Modo ESP32</span>
+    <div id="lbl-status-esp" class="status-esp">● ESP32 CONECTADO (Wi-Fi)</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button id="btn-alertas-som" class="ctk-btn btn-slate" style="min-height:30px;padding:4px 10px;font-size:11px;color:var(--green)" onclick="alternarAlertasTelefone()">🔔 Alertas: ON</button>
+      <div class="switch-wrap" onclick="alternarModoHardware()">
+        <div id="sw-hw-top" class="sw-track on"><div class="sw-thumb"></div></div>
+        <span>Modo ESP32</span>
+      </div>
     </div>
   </header>
+
+  <!-- Banner de Alerta Crítico no Telefone (Som + Vibração) -->
+  <div id="banner-alerta-tel" style="display:none;background:#7F1D1D;border-bottom:2px solid #EF4444;color:#FEF2F2;padding:10px 16px;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px">
+    <span id="lbl-banner-alerta">🚨 ALERTA CRÍTICO NA HORTA</span>
+    <button class="ctk-btn" style="min-height:26px;padding:2px 10px;background:#991B1B;color:#fff;font-size:11px" onclick="fecharBannerAlerta()">OK</button>
+  </div>
+
+  <!-- Barra compacta de Relógio & Simulador para Celular -->
+  <div class="mobile-sim-bar">
+    <span id="lbl-relogio-mob" class="mob-clock">RTC --:--</span>
+    <div class="mob-sim-actions">
+      <button class="ctk-btn btn-dark" onclick="avancarTempo(60)">+1h</button>
+      <button class="ctk-btn btn-dark" onclick="avancarTempo(1440)">+1d</button>
+      <button id="btn-sim-mob" class="ctk-btn btn-amber" onclick="alternarDemonstracao()">▶ Sim</button>
+      <button class="ctk-btn btn-slate" onclick="resetarPlanta()">↺</button>
+    </div>
+  </div>
 
   <main class="content-area">
 
@@ -423,7 +502,7 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
               </div>
             </div>
             <div class="act-row">
-              <span class="act-label">🫧 Oxigenador DWC (Relé 4 - Contínuo):</span>
+              <span class="act-label">🫧 Oxigenador DWC (Relé 4):</span>
               <b id="lbl-bomba-ar" style="font-size:12px;color:var(--green)">AR: ON | ÁGUA: ON</b>
             </div>
           </div>
@@ -485,7 +564,7 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
             <button class="comp-tab" data-sinc="umidade">Umidade</button>
           </div>
         </div>
-        <canvas id="cv-sinc" class="plot" style="height:210px"></canvas>
+        <canvas id="cv-sinc" class="plot"></canvas>
       </div>
 
       <div class="comp-grid">
@@ -516,23 +595,23 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
     <section id="tela-calibracao" class="tela">
       <div class="two-col">
         <div class="ctk-card">
-          <div style="font-size:16px;font-weight:700;color:var(--blue)">🎛️ PAINEL DE CALIBRAÇÃO DE SENSORES</div>
+          <div style="font-size:15px;font-weight:700;color:var(--blue)">🎛️ PAINEL DE CALIBRAÇÃO DE SENSORES</div>
           <div style="font-size:12px;color:var(--muted);margin-top:4px">Ajuste os fatores de correção para alinhar as leituras da bancada física.</div>
           <div class="inner-box">
             <div class="form-row">
               <label>Offset Sonda pH (+/-):</label>
-              <input id="in-off-ph" class="ctk-input" type="number" step="0.1" value="0.0" style="width:100px;text-align:center">
+              <input id="in-off-ph" class="ctk-input inp-sm" type="number" step="0.1" value="0.0">
             </div>
             <div class="form-row">
               <label>Fator Ganho Condutividade (EC):</label>
-              <input id="in-fat-ec" class="ctk-input" type="number" step="0.05" value="1.0" style="width:100px;text-align:center">
+              <input id="in-fat-ec" class="ctk-input inp-sm" type="number" step="0.05" value="1.0">
             </div>
           </div>
-          <button class="ctk-btn btn-blue" style="width:100%;height:42px;margin-top:18px;font-size:13px" onclick="aplicarCalibracao()">⚡ APLICAR &amp; ENVIAR AO ESP32</button>
+          <button class="ctk-btn btn-blue" style="width:100%;height:42px;margin-top:16px;font-size:13px" onclick="aplicarCalibracao()">⚡ APLICAR &amp; ENVIAR AO ESP32</button>
         </div>
 
         <div class="ctk-card">
-          <div class="sec-label" style="margin-bottom:14px">INSTRUÇÕES DE CALIBRAÇÃO</div>
+          <div class="sec-label" style="margin-bottom:12px">INSTRUÇÕES DE CALIBRAÇÃO</div>
           <div style="font-size:12.5px;color:var(--text-2);line-height:1.65;white-space:pre-line">1. pH Offset:
    Coloque a sonda no tampão pH 7.0. Se a leitura indicar 7.2, ajusta-se o Offset para -0.2.
 
@@ -556,7 +635,10 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
           <div class="field-block">
             <div class="field-head">
               <span>Meus Cultivos Salvos</span>
-              <button class="ctk-btn btn-slate" style="height:26px;padding:0 10px;color:var(--blue);font-size:11px" onclick="novoCultivoLimpo()">＋ Novo</button>
+              <div style="display:flex;gap:6px">
+                <button class="ctk-btn btn-slate" style="min-height:28px;padding:3px 10px;color:var(--blue);font-size:11px" onclick="novoCultivoLimpo()">＋ Novo</button>
+                <button class="ctk-btn btn-slate" style="min-height:28px;padding:3px 9px;color:var(--red);font-size:11px" onclick="excluirCultivoSalvo()">🗑️</button>
+              </div>
             </div>
             <select id="sel-cultivo-salvo" class="ctk-select" style="width:100%" onchange="carregarCultivoSalvo(this.value)"></select>
           </div>
@@ -564,7 +646,10 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
           <div class="field-block">
             <div class="field-head">
               <span>Tipo de Planta</span>
-              <button class="ctk-btn btn-slate" style="height:26px;padding:0 10px;color:var(--amber);font-size:11px" onclick="abrirModal('modal-especie')">＋ Nova</button>
+              <div style="display:flex;gap:6px">
+                <button class="ctk-btn btn-slate" style="min-height:28px;padding:3px 10px;color:var(--amber);font-size:11px" onclick="abrirModal('modal-especie')">＋ Nova</button>
+                <button class="ctk-btn btn-slate" style="min-height:28px;padding:3px 9px;color:var(--red);font-size:11px" onclick="excluirEspecieCustom()">🗑️</button>
+              </div>
             </div>
             <select id="sel-especie" class="ctk-select" style="width:100%" onchange="selecionarEspecie(this.value)"></select>
           </div>
@@ -578,7 +663,7 @@ canvas.plot{width:100%;height:220px;display:block;background:var(--panel);border
             <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px">💡 GUIA DE CORREÇÃO NUTRICIONAL</div>
             <div id="lbl-guia-nutri" style="font-size:11.5px;color:var(--text-2);line-height:1.5;white-space:pre-line">Vol: 10.0L | Fert A+B: +0.0g
 pH Correção: Estável (0.0ml)</div>
-            <button class="ctk-btn btn-green-dark" style="width:100%;height:32px;margin-top:10px;font-size:11px" onclick="aplicarCorrecaoSimulador()">🧪 APLICAR CORREÇÃO NO SIMULADOR</button>
+            <button class="ctk-btn btn-green-dark" style="width:100%;margin-top:10px;font-size:11px" onclick="aplicarCorrecaoSimulador()">🧪 APLICAR CORREÇÃO NO SIMULADOR</button>
           </div>
         </div>
 
@@ -623,19 +708,23 @@ pH Correção: Estável (0.0ml)</div>
             <div style="margin-top:16px">
               <div class="sec-label" style="font-size:11px">FERTILIZANTE COMERCIAL</div>
               <div class="form-row" style="margin-top:4px">
-                <label style="font-size:12px;font-weight:400">Produto:</label>
-                <input id="in-fert-nome" class="ctk-input" type="text" value="Flex Azul + Vermelho (A+B)" style="width:185px;font-size:12px">
+                <label style="font-weight:400">Produto:</label>
+                <input id="in-fert-nome" class="ctk-input inp-md" type="text" value="Flex Azul + Vermelho (A+B)">
               </div>
               <div class="form-row">
-                <label style="font-size:12px;font-weight:400">g/L por +1.0 EC:</label>
-                <input id="in-fert-taxa" class="ctk-input" type="number" step="0.01" value="0.84" style="width:90px;text-align:center;font-size:12px">
+                <label style="font-weight:400">g/L por +1.0 EC:</label>
+                <input id="in-fert-taxa" class="ctk-input inp-sm" type="number" step="0.01" value="0.84" onchange="atualizarInterface()">
+              </div>
+              <div class="form-row">
+                <label style="font-weight:400">🪣 Volume Reservatório (L):</label>
+                <input id="in-vol-litros" class="ctk-input inp-sm" type="number" step="0.5" min="0.5" max="500" value="10.0" onchange="alterarVolumeReservatorio(this.value)">
               </div>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
-            <button class="ctk-btn btn-dark" style="height:42px" onclick="salvarReceitaLocal()">💾 SALVAR</button>
-            <button class="ctk-btn btn-blue" style="height:42px" onclick="sincronizarReceitaESP32()">⚡ SINCRONIZAR</button>
+          <div class="btn-grid-2">
+            <button class="ctk-btn btn-dark" style="min-height:42px" onclick="salvarReceitaLocal()">💾 SALVAR</button>
+            <button class="ctk-btn btn-blue" style="min-height:42px" onclick="sincronizarReceitaESP32()">⚡ SINCRONIZAR</button>
           </div>
         </div>
       </div>
@@ -655,8 +744,8 @@ pH Correção: Estável (0.0ml)</div>
       </div>
       <div class="ctk-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="sec-label">MONITORAMENTO TÉRMICO COMPARATIVO (AR vs ÁGUA)</span>
-          <div style="display:flex;gap:8px">
+          <span class="sec-label">MONITORAMENTO TÉRMICO (AR vs ÁGUA)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="ctk-btn btn-dark" onclick="exportarLogsCSV()">📥 EXPORTAR LOGS (CSV)</button>
             <a id="btn-sd-link" class="ctk-btn btn-slate" href="/api/csv" target="_blank" style="text-decoration:none;display:none">💾 CSV CARTÃO SD</a>
           </div>
@@ -670,32 +759,32 @@ pH Correção: Estável (0.0ml)</div>
       <div class="two-col">
         <div class="ctk-card">
           <div class="sec-label">GERENCIAMENTO DE HARDWARE</div>
-          <div class="switch-wrap" style="margin:16px 0" onclick="alternarModoHardware()">
+          <div class="switch-wrap" style="margin:14px 0" onclick="alternarModoHardware()">
             <div id="sw-hw-cfg" class="sw-track on"><div class="sw-thumb"></div></div>
-            <span style="color:var(--text)">Ativar Comunicação com ESP32 (Wi-Fi Tempo Real)</span>
+            <span style="color:var(--text)">Ativar Comunicação com ESP32 (Wi-Fi)</span>
           </div>
 
           <div class="inner-box">
-            <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px">Status da Rede &amp; Periféricos ESP32:</div>
-            <div id="cfg-info-rede" style="font-size:12px;color:var(--blue);line-height:1.6">Conectando ao ESP32...</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:6px">Status da Rede &amp; Periféricos ESP32:</div>
+            <div id="cfg-info-rede" style="font-size:12px;color:var(--blue);line-height:1.6;word-break:break-word">Conectando ao ESP32...</div>
           </div>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
-            <button class="ctk-btn btn-dark" style="height:38px" onclick="sincronizarRelogioRTC()">🕒 Sincronizar Relógio RTC</button>
-            <button class="ctk-btn btn-dark" style="height:38px;color:var(--blue)" onclick="solicitarTelemetriaAgora()">📡 Solicitar Telemetria Agora</button>
+          <div class="btn-grid-2">
+            <button class="ctk-btn btn-dark" onclick="sincronizarRelogioRTC()">🕒 Sincronizar Relógio RTC</button>
+            <button class="ctk-btn btn-dark" style="color:var(--blue)" onclick="solicitarTelemetriaAgora()">📡 Solicitar Telemetria Agora</button>
           </div>
 
           <div class="inner-box" style="margin-top:14px">
-            <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px">Configurar Wi-Fi Doméstico na Memória NVS do ESP32:</div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px">Configurar Wi-Fi Doméstico (Memória NVS):</div>
             <div class="form-row">
-              <label style="font-size:12px">Rede Wi-Fi (SSID):</label>
-              <input id="in-wifi-ssid" class="ctk-input" type="text" placeholder="Ex: MinhaCasa_2.4G" style="width:190px">
+              <label>Rede Wi-Fi (SSID):</label>
+              <input id="in-wifi-ssid" class="ctk-input inp-md" type="text" placeholder="Ex: MinhaCasa_2.4G">
             </div>
             <div class="form-row">
-              <label style="font-size:12px">Senha Wi-Fi:</label>
-              <input id="in-wifi-pass" class="ctk-input" type="password" placeholder="••••••••" style="width:190px">
+              <label>Senha Wi-Fi:</label>
+              <input id="in-wifi-pass" class="ctk-input inp-md" type="password" placeholder="••••••••">
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <div class="btn-grid-2">
               <button class="ctk-btn btn-blue" onclick="salvarWifiNVS()">💾 Salvar Wi-Fi &amp; Reiniciar</button>
               <button class="ctk-btn btn-slate" onclick="reiniciarESP32()">🔄 Reiniciar ESP32</button>
             </div>
@@ -703,9 +792,23 @@ pH Correção: Estável (0.0ml)</div>
         </div>
 
         <div class="ctk-card">
-          <div class="sec-label">MONITOR DE COMUNICAÇÃO SERIAL / WI-FI (MATRIX)</div>
-          <div id="matrix-log" class="matrix-box">[INFO] Sistema inicializado. Interface Gêmeo Digital Web ativa.
-</div>
+          <div class="sec-label">DIAGNÓSTICO DE HARDWARE &amp; SENSORES</div>
+          <div class="inner-box" style="margin-top:12px">
+            <div class="form-row"><label>ESP32 / Comunicação:</label><span id="diag-esp" style="font-weight:700;color:var(--green)">Online (Wi-Fi)</span></div>
+            <div class="form-row"><label>Sensor Clima (DHT22):</label><span id="diag-dht" style="font-weight:700;color:var(--green)">Online (GPIO 4)</span></div>
+            <div class="form-row"><label>Sensor Água (DS18B20):</label><span id="diag-ds18" style="font-weight:700;color:var(--green)">Online (GPIO 13)</span></div>
+            <div class="form-row"><label>Relógio Real (DS3231):</label><span id="diag-rtc" style="font-weight:700;color:var(--blue)">Verificando...</span></div>
+            <div class="form-row"><label>Cartão MicroSD (Logs):</label><span id="diag-sd" style="font-weight:700;color:var(--muted)">Verificando...</span></div>
+            <div class="form-row"><label>Memória NVS (Receita):</label><span id="diag-nvs" style="font-weight:700;color:var(--green)">Persistência Ativa</span></div>
+          </div>
+          <div class="inner-box" style="margin-top:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">ESTADO DOS 4 RELÉS (LOW-TRIGGER)</div>
+            <div id="diag-reles" style="font-size:12px;color:var(--text);line-height:1.6">Luz: -- | Exaustor: -- | Bomba Água: -- | Bomba Ar: --</div>
+          </div>
+          <div class="inner-box" style="margin-top:12px">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">ÚLTIMO EVENTO DO SISTEMA</div>
+            <div id="diag-evento" style="font-size:12px;color:var(--text-2);line-height:1.5">Sistema inicializado. Interface sincronizada.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -715,29 +818,29 @@ pH Correção: Estável (0.0ml)</div>
 
 <!-- ==================== NAVEGAÇÃO MOBILE ==================== -->
 <nav class="mobile-nav">
-  <button class="m-btn active" data-tela="dashboard"><span>📊</span>Painel</button>
-  <button class="m-btn" data-tela="comparativo"><span>⚖️</span>Sincronia</button>
-  <button class="m-btn" data-tela="calibracao"><span>🎛️</span>Calibrar</button>
-  <button class="m-btn" data-tela="nutricao"><span>🌱</span>Cultivo</button>
-  <button class="m-btn" data-tela="graficos"><span>📈</span>Gráficos</button>
-  <button class="m-btn" data-tela="config"><span>⚙️</span>ESP32</button>
+  <button class="m-btn active" data-tela="dashboard"><span>📊</span><span>Painel</span></button>
+  <button class="m-btn" data-tela="comparativo"><span>⚖️</span><span>Sincronia</span></button>
+  <button class="m-btn" data-tela="calibracao"><span>🎛️</span><span>Calibrar</span></button>
+  <button class="m-btn" data-tela="nutricao"><span>🌱</span><span>Cultivo</span></button>
+  <button class="m-btn" data-tela="graficos"><span>📈</span><span>Gráficos</span></button>
+  <button class="m-btn" data-tela="config"><span>⚙️</span><span>ESP32</span></button>
 </nav>
 
 <!-- ==================== MODAL 1: AUTOMAÇÃO ==================== -->
 <div id="modal-auto" class="modal-backdrop">
   <div class="modal-win">
-    <div style="font-size:16px;font-weight:700;color:var(--blue);text-align:center">⚙️ PARÂMETROS DE AUTOMAÇÃO</div>
+    <div style="font-size:15px;font-weight:700;color:var(--blue);text-align:center">⚙️ PARÂMETROS DE AUTOMAÇÃO</div>
     <div class="modal-body">
-      <div class="form-row"><label>Horas de Luz / Dia (h):</label><input id="m-foto" class="ctk-input" type="number" step="0.5" style="width:90px;text-align:center"></div>
-      <div class="form-row"><label>Início da Luz (Hora 0-23):</label><input id="m-hora" class="ctk-input" type="number" style="width:90px;text-align:center"></div>
-      <div class="form-row"><label>Início da Luz (Minuto 0-59):</label><input id="m-min" class="ctk-input" type="number" style="width:90px;text-align:center"></div>
+      <div class="form-row"><label>Horas de Luz / Dia (h):</label><input id="m-foto" class="ctk-input inp-sm" type="number" step="0.5"></div>
+      <div class="form-row"><label>Início da Luz (Hora 0-23):</label><input id="m-hora" class="ctk-input inp-sm" type="number"></div>
+      <div class="form-row"><label>Início da Luz (Minuto 0-59):</label><input id="m-min" class="ctk-input inp-sm" type="number"></div>
       <div style="height:1px;background:var(--border);margin:6px 0"></div>
-      <div class="form-row"><label>Bomba Submersa - ON (min):</label><input id="m-bon" class="ctk-input" type="number" style="width:90px;text-align:center"></div>
-      <div class="form-row"><label>Bomba Submersa - PAUSA (min):</label><input id="m-boff" class="ctk-input" type="number" style="width:90px;text-align:center"></div>
+      <div class="form-row"><label>Bomba Submersa - ON (min):</label><input id="m-bon" class="ctk-input inp-sm" type="number"></div>
+      <div class="form-row"><label>Bomba Submersa - PAUSA (min):</label><input id="m-boff" class="ctk-input inp-sm" type="number"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <button class="ctk-btn btn-dark" style="height:40px" onclick="fecharModais()">CANCELAR</button>
-      <button class="ctk-btn btn-blue" style="height:40px" onclick="salvarModalAutomacao()">SALVAR PARÂMETROS</button>
+    <div class="btn-grid-2">
+      <button class="ctk-btn btn-dark" onclick="fecharModais()">CANCELAR</button>
+      <button class="ctk-btn btn-blue" onclick="salvarModalAutomacao()">SALVAR PARÂMETROS</button>
     </div>
   </div>
 </div>
@@ -745,38 +848,40 @@ pH Correção: Estável (0.0ml)</div>
 <!-- ==================== MODAL 2: LIMITES BIOLÓGICOS ==================== -->
 <div id="modal-metas" class="modal-backdrop">
   <div class="modal-win">
-    <div style="font-size:16px;font-weight:700;color:var(--green);text-align:center">⚙️ LIMITES BIOLÓGICOS</div>
+    <div style="font-size:15px;font-weight:700;color:var(--green);text-align:center">⚙️ LIMITES BIOLÓGICOS</div>
     <div class="modal-body">
-      <div class="form-row"><label>pH:</label><div><input id="m-ph-min" class="ctk-input" type="number" step="0.1" style="width:68px;text-align:center"> <span style="color:var(--muted);font-size:11px">até</span> <input id="m-ph-max" class="ctk-input" type="number" step="0.1" style="width:68px;text-align:center"></div></div>
-      <div class="form-row"><label>EC (mS/cm):</label><div><input id="m-ec-min" class="ctk-input" type="number" step="0.1" style="width:68px;text-align:center"> <span style="color:var(--muted);font-size:11px">até</span> <input id="m-ec-max" class="ctk-input" type="number" step="0.1" style="width:68px;text-align:center"></div></div>
-      <div class="form-row"><label>Temp. Ar (°C):</label><div><input id="m-tar-min" class="ctk-input" type="number" step="0.5" style="width:68px;text-align:center"> <span style="color:var(--muted);font-size:11px">até</span> <input id="m-tar-max" class="ctk-input" type="number" step="0.5" style="width:68px;text-align:center"></div></div>
-      <div class="form-row"><label>Temp. Água (°C):</label><div><input id="m-tag-min" class="ctk-input" type="number" step="0.5" style="width:68px;text-align:center"> <span style="color:var(--muted);font-size:11px">até</span> <input id="m-tag-max" class="ctk-input" type="number" step="0.5" style="width:68px;text-align:center"></div></div>
-      <div class="form-row"><label>Umidade (%):</label><div><input id="m-umi-min" class="ctk-input" type="number" step="1" style="width:68px;text-align:center"> <span style="color:var(--muted);font-size:11px">até</span> <input id="m-umi-max" class="ctk-input" type="number" step="1" style="width:68px;text-align:center"></div></div>
+      <div class="form-row"><label>pH:</label><div class="range-pair"><input id="m-ph-min" class="ctk-input" type="number" step="0.1"><span style="color:var(--muted);font-size:11px">até</span><input id="m-ph-max" class="ctk-input" type="number" step="0.1"></div></div>
+      <div class="form-row"><label>EC (mS/cm):</label><div class="range-pair"><input id="m-ec-min" class="ctk-input" type="number" step="0.1"><span style="color:var(--muted);font-size:11px">até</span><input id="m-ec-max" class="ctk-input" type="number" step="0.1"></div></div>
+      <div class="form-row"><label>Temp. Ar (°C):</label><div class="range-pair"><input id="m-tar-min" class="ctk-input" type="number" step="0.5"><span style="color:var(--muted);font-size:11px">até</span><input id="m-tar-max" class="ctk-input" type="number" step="0.5"></div></div>
+      <div class="form-row"><label>Temp. Água (°C):</label><div class="range-pair"><input id="m-tag-min" class="ctk-input" type="number" step="0.5"><span style="color:var(--muted);font-size:11px">até</span><input id="m-tag-max" class="ctk-input" type="number" step="0.5"></div></div>
+      <div class="form-row"><label>Umidade (%):</label><div class="range-pair"><input id="m-umi-min" class="ctk-input" type="number" step="1"><span style="color:var(--muted);font-size:11px">até</span><input id="m-umi-max" class="ctk-input" type="number" step="1"></div></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <button class="ctk-btn btn-dark" style="height:40px" onclick="fecharModais()">CANCELAR</button>
-      <button class="ctk-btn btn-emerald" style="height:40px" onclick="salvarModalMetas()">SALVAR LIMITES</button>
+    <div class="btn-grid-2">
+      <button class="ctk-btn btn-dark" onclick="fecharModais()">CANCELAR</button>
+      <button class="ctk-btn btn-emerald" onclick="salvarModalMetas()">SALVAR LIMITES</button>
     </div>
   </div>
 </div>
 
-<!-- ==================== MODAL 3: NOVA ESPÉCIE ==================== -->
+<!-- ==================== MODAL 3: NOVA ESPÉCIE (CONDIÇÕES IDEAIS COMPLETAS) ==================== -->
 <div id="modal-especie" class="modal-backdrop">
-  <div class="modal-win">
+  <div class="modal-win" style="max-height:92vh;overflow-y:auto">
     <div style="font-size:15px;font-weight:700;color:var(--amber);text-align:center">🌾 CADASTRAR NOVA ESPÉCIE</div>
     <div class="modal-body">
       <div class="field-block" style="margin-top:0">
-        <div class="field-head"><span>Nome da Espécie (ex: TOMATE):</span></div>
+        <div class="field-head"><span>Nome da Espécie (ex: TOMATE, COENTRO):</span></div>
         <input id="m-esp-nome" class="ctk-input" type="text" style="width:100%">
       </div>
-      <div class="field-block">
-        <div class="field-head"><span>Fotoperíodo padrão (Horas de luz):</span></div>
-        <input id="m-esp-foto" class="ctk-input" type="number" value="16" style="width:100%">
-      </div>
+      <div class="form-row"><label>pH Ideal (Mín / Máx):</label><div class="pair-inp"><input id="m-esp-ph-min" class="ctk-input inp-xs" type="number" step="0.1" value="5.8"><span>até</span><input id="m-esp-ph-max" class="ctk-input inp-xs" type="number" step="0.1" value="6.5"></div></div>
+      <div class="form-row"><label>EC Ideal (mS/cm):</label><div class="pair-inp"><input id="m-esp-ec-min" class="ctk-input inp-xs" type="number" step="0.1" value="1.2"><span>até</span><input id="m-esp-ec-max" class="ctk-input inp-xs" type="number" step="0.1" value="2.0"></div></div>
+      <div class="form-row"><label>Temp. Ar (°C):</label><div class="pair-inp"><input id="m-esp-tar-min" class="ctk-input inp-xs" type="number" step="0.5" value="18"><span>até</span><input id="m-esp-tar-max" class="ctk-input inp-xs" type="number" step="0.5" value="28"></div></div>
+      <div class="form-row"><label>Temp. Água (°C):</label><div class="pair-inp"><input id="m-esp-tag-min" class="ctk-input inp-xs" type="number" step="0.5" value="18"><span>até</span><input id="m-esp-tag-max" class="ctk-input inp-xs" type="number" step="0.5" value="24"></div></div>
+      <div class="form-row"><label>Umidade Ar (%):</label><div class="pair-inp"><input id="m-esp-umi-min" class="ctk-input inp-xs" type="number" step="1" value="55"><span>até</span><input id="m-esp-umi-max" class="ctk-input inp-xs" type="number" step="1" value="80"></div></div>
+      <div class="form-row"><label>Fotoperíodo (h) / Vol (L):</label><div class="pair-inp"><input id="m-esp-foto" class="ctk-input inp-xs" type="number" step="1" value="16"><span>/</span><input id="m-esp-vol" class="ctk-input inp-xs" type="number" step="0.5" value="10"></div></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <button class="ctk-btn btn-dark" style="height:40px" onclick="fecharModais()">CANCELAR</button>
-      <button class="ctk-btn btn-amber" style="height:40px" onclick="salvarNovaEspecie()">CADASTRAR ESPÉCIE</button>
+    <div class="btn-grid-2">
+      <button class="ctk-btn btn-dark" onclick="fecharModais()">CANCELAR</button>
+      <button class="ctk-btn btn-amber" onclick="salvarNovaEspecie()">CADASTRAR ESPÉCIE</button>
     </div>
   </div>
 </div>
@@ -784,23 +889,95 @@ pH Correção: Estável (0.0ml)</div>
 <script>
 const $ = id => document.getElementById(id);
 
+const ESPECIES_PADRAO_KEYS = ["ALFACE","MANJERICÃO","RÚCULA","MORANGO"];
 const ESPECIES_BASE = {
-  "ALFACE":     { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.8, temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:18 },
-  "MANJERICÃO": { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.6, temp_ar_min:20, temp_ar_max:30, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:16 },
-  "RÚCULA":     { ph_min:6.0, ph_max:6.8, ec_min:0.8, ec_max:1.4, temp_ar_min:16, temp_ar_max:24, temp_agua_min:18, temp_agua_max:24, umidade_min:50, umidade_max:75, fotoperiodo:16 },
-  "MORANGO":    { ph_min:5.5, ph_max:6.2, ec_min:1.2, ec_max:2.0, temp_ar_min:16, temp_ar_max:25, temp_agua_min:18, temp_agua_max:23, umidade_min:55, umidade_max:75, fotoperiodo:14 }
+  "ALFACE":     { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.8, temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:18, volume_litros:10.0 },
+  "MANJERICÃO": { ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.6, temp_ar_min:20, temp_ar_max:30, temp_agua_min:18, temp_agua_max:26, umidade_min:50, umidade_max:80, fotoperiodo:16, volume_litros:10.0 },
+  "RÚCULA":     { ph_min:6.0, ph_max:6.8, ec_min:0.8, ec_max:1.4, temp_ar_min:16, temp_ar_max:24, temp_agua_min:18, temp_agua_max:24, umidade_min:50, umidade_max:75, fotoperiodo:16, volume_litros:10.0 },
+  "MORANGO":    { ph_min:5.5, ph_max:6.2, ec_min:1.2, ec_max:2.0, temp_ar_min:16, temp_ar_max:25, temp_agua_min:18, temp_agua_max:23, umidade_min:55, umidade_max:75, fotoperiodo:14, volume_litros:10.0 }
 };
 
 let cultivosSalvos = {
   "Alface Experimental #01": { cultura:"ALFACE", fase:"VEGETATIVO", ...ESPECIES_BASE["ALFACE"], inicio_luz:6, inicio_minuto:0, bomba_on:15, bomba_off:45, fertilizante:"Flex Azul + Vermelho (A+B)", taxa_ab:0.84 }
 };
 
+try{
+  const espLS = JSON.parse(localStorage.getItem('horta_especies_custom') || '{}');
+  Object.assign(ESPECIES_BASE, espLS);
+  const culLS = JSON.parse(localStorage.getItem('horta_cultivos_salvos') || 'null');
+  if(culLS && Object.keys(culLS).length) cultivosSalvos = culLS;
+}catch(e){}
+
+function persistirStorageLocal(){
+  try{
+    const custom = {};
+    Object.keys(ESPECIES_BASE).forEach(k => { if(!ESPECIES_PADRAO_KEYS.includes(k)) custom[k] = ESPECIES_BASE[k]; });
+    localStorage.setItem('horta_especies_custom', JSON.stringify(custom));
+    localStorage.setItem('horta_cultivos_salvos', JSON.stringify(cultivosSalvos));
+  }catch(e){}
+}
+
+let alertasTelefoneAtivos = true;
+let ultimoAlertaChave = '';
+let ultimoAlertaTs = 0;
+
+function alternarAlertasTelefone(){
+  alertasTelefoneAtivos = !alertasTelefoneAtivos;
+  const b = $('btn-alertas-som');
+  b.textContent = alertasTelefoneAtivos ? '🔔 Alertas: ON' : '🔕 Mudo';
+  b.style.color = alertasTelefoneAtivos ? 'var(--green)' : 'var(--muted)';
+  if(!alertasTelefoneAtivos) fecharBannerAlerta();
+}
+
+function fecharBannerAlerta(){
+  $('banner-alerta-tel').style.display = 'none';
+}
+
+function tocarBipAlerta(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = 880;
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.36);
+  }catch(e){}
+}
+
+function dispararAlertaTelefone(probs, saude){
+  if(!alertasTelefoneAtivos || (probs.length === 0 && saude >= 70)){
+    if(probs.length === 0) fecharBannerAlerta();
+    return;
+  }
+  const chave = probs.join('|');
+  const agora = Date.now();
+  const texto = `🚨 ALERTA HORTA (Saúde ${saude}%): ` + probs.slice(0,2).join(' ');
+  $('lbl-banner-alerta').textContent = texto;
+  $('banner-alerta-tel').style.display = 'flex';
+  if(chave !== ultimoAlertaChave || (agora - ultimoAlertaTs) > 30000){
+    ultimoAlertaChave = chave;
+    ultimoAlertaTs = agora;
+    if(navigator.vibrate) navigator.vibrate([250, 100, 250]);
+    tocarBipAlerta();
+  }
+}
+
+function alterarVolumeReservatorio(val){
+  const v = Math.max(0.5, Math.min(500, parseFloat(val) || 10.0));
+  gem.volume_litros = v;
+  $('in-vol-litros').value = v.toFixed(1);
+  atualizarInterface();
+}
+
 let modoHardwareReal = true;
 let demonstracaoAtiva = false;
 let paramSincAtivo = 'ph';
 let minutosSimulados = 0;
 
-// Estado do Gêmeo Digital (Local) e Último Estado do ESP32 (Físico)
 const gem = {
   nome_cultivo: "Alface Experimental #01",
   cultura: "ALFACE", fase: "VEGETATIVO",
@@ -808,7 +985,7 @@ const gem = {
   temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26,
   umidade_min:50, umidade_max:80,
   fotoperiodo:18, inicio_luz:6, inicio_minuto:0,
-  bomba_on:15, bomba_off:45,
+  bomba_on:15, bomba_off:45, volume_litros:10.0,
   temperatura_ar:24.5, umidade_ar:60.0, temperatura_agua:22.0,
   ph:6.0, ec:1.4, nivel_agua:100.0,
   saude:100.0, dia_cultivo:0,
@@ -818,7 +995,7 @@ const gem = {
   hora_v:13, min_v:0
 };
 
-let ultimoEsp = { ...gem, ip:"192.168.4.1", wifi_ap:false, rtc_ok:true, sd_ok:false, uptime_s:0 };
+let ultimoEsp = { ...gem, ip:"192.168.4.1", wifi_ap:false, rtc_ok:true, sd_ok:false, dht_ok:true, ds18_ok:true, uptime_s:0 };
 let receitaSincronizadaInicial = false;
 
 const hist = {
@@ -832,18 +1009,17 @@ const hist = {
 const logsCSV = [];
 
 function addMatrixLog(msg){
-  const box = $('matrix-log');
-  const lines = (box.textContent + msg + '\n').split('\n');
-  if(lines.length > 90) lines.splice(0, lines.length - 90);
-  box.textContent = lines.join('\n');
-  box.scrollTop = box.scrollHeight;
+  if(!msg || msg.startsWith('[ESP32]')) return;
+  const el = $('diag-evento');
+  if(el) el.textContent = msg;
 }
 
 function trocarTela(nome){
   document.querySelectorAll('.tela').forEach(el => el.classList.remove('active'));
   $('tela-' + nome).classList.add('active');
   document.querySelectorAll('[data-tela]').forEach(b => b.classList.toggle('active', b.dataset.tela === nome));
-  setTimeout(desenharTodosGraficos, 40);
+  window.scrollTo({ top:0, behavior:'instant' });
+  setTimeout(desenharTodosGraficos, 50);
 }
 document.querySelectorAll('[data-tela]').forEach(b => b.addEventListener('click', () => trocarTela(b.dataset.tela)));
 
@@ -863,9 +1039,9 @@ function aplicarTemaModo(){
   document.querySelectorAll('.sim-sl').forEach(s => s.disabled = modoHardwareReal);
   if(modoHardwareReal){
     if(demonstracaoAtiva) alternarDemonstracao();
-    $('lbl-status-esp').textContent = '● ESP32 REAL CONECTADO (Wi-Fi)';
+    $('lbl-status-esp').textContent = '● ESP32 CONECTADO (Wi-Fi)';
   } else {
-    $('lbl-status-esp').textContent = '● SIMULADOR MANUAL (GÊMEO DIGITAL)';
+    $('lbl-status-esp').textContent = '● SIMULADOR MANUAL';
   }
 }
 
@@ -877,37 +1053,31 @@ function alternarModoHardware(){
 }
 
 function diagnosticarSimulador(minDecorridos){
-  let estresse = 0;
-  if(gem.nivel_agua <= 0) estresse += 0.20;
-  else if(gem.nivel_agua <= 20) estresse += 0.05;
-  if(gem.ph < gem.ph_min || gem.ph > gem.ph_max) estresse += 0.05;
-  if(gem.ec < gem.ec_min) estresse += 0.05;
-  else if(gem.ec > gem.ec_max) estresse += 0.06;
-  if(gem.temperatura_ar < gem.temp_ar_min || gem.temperatura_ar > gem.temp_ar_max) estresse += 0.04;
-  if(gem.temperatura_agua < gem.temp_agua_min || gem.temperatura_agua > gem.temp_agua_max) estresse += 0.08;
+  // Fórmula unificada nas 3 interfaces (ESP32, Gêmeo Python e Web App):
+  // Pesos: pH=25, EC=25, Nível=20, TempAr=10, TempAgua=10, Umidade=10 (Total=100 pts)
+  let pts = 100;
+  if(gem.ph < gem.ph_min || gem.ph > gem.ph_max) pts -= 25;
+  if(gem.ec < gem.ec_min || gem.ec > gem.ec_max) pts -= 25;
+  if(gem.nivel_agua <= 20) pts -= 20;
+  if(gem.temperatura_ar < gem.temp_ar_min || gem.temperatura_ar > gem.temp_ar_max) pts -= 10;
+  if(gem.temperatura_agua < gem.temp_agua_min || gem.temperatura_agua > gem.temp_agua_max) pts -= 10;
+  if(gem.umidade_ar < gem.umidade_min || gem.umidade_ar > gem.umidade_max) pts -= 10;
+  gem.saude = Math.max(0, pts);
 
-  if(minDecorridos > 0){
-    if(estresse > 0) gem.saude = Math.max(0, gem.saude - estresse * minDecorridos * 1.5);
-    else gem.saude = Math.min(100, gem.saude + 0.05 * minDecorridos);
-  } else {
-    let pts = 100;
-    if(gem.ph < gem.ph_min || gem.ph > gem.ph_max) pts -= 25;
-    if(gem.ec < gem.ec_min || gem.ec > gem.ec_max) pts -= 20;
-    if(gem.nivel_agua <= 20) pts -= 25;
-    if(gem.temperatura_ar < gem.temp_ar_min || gem.temperatura_ar > gem.temp_ar_max) pts -= 15;
-    if(gem.temperatura_agua < gem.temp_agua_min || gem.temperatura_agua > gem.temp_agua_max) pts -= 10;
-    if(gem.umidade_ar < gem.umidade_min || gem.umidade_ar > gem.umidade_max) pts -= 15;
-    gem.saude = Math.max(0, pts);
-  }
-
-  // Automação igual ao horta.py / automacao.h
   const ini = gem.inicio_luz * 60 + gem.inicio_minuto;
   const dur = Math.round(gem.fotoperiodo * 60);
   const fim = (ini + dur) % 1440;
   const ag = gem.hora_v * 60 + gem.min_v;
   const noHorario = dur >= 1440 ? true : (dur <= 0 ? false : (ini < fim ? (ag >= ini && ag < fim) : (ag >= ini || ag < fim)));
   gem.luz = gem.modo_luz === 1 ? true : (gem.modo_luz === 2 ? false : noHorario);
-  gem.exaustor = gem.modo_exaustor === 1 ? true : (gem.modo_exaustor === 2 ? false : (gem.temperatura_ar > gem.temp_ar_max || gem.umidade_ar > gem.umidade_max));
+
+  if(gem.modo_exaustor === 1) gem.exaustor = true;
+  else if(gem.modo_exaustor === 2) gem.exaustor = false;
+  else {
+    if(gem.temperatura_ar > gem.temp_ar_max || gem.umidade_ar > gem.umidade_max) gem.exaustor = true;
+    else if(gem.temperatura_ar <= (gem.temp_ar_max - 2.0) && gem.umidade_ar <= (gem.umidade_max - 5.0)) gem.exaustor = false;
+  }
+
   const crit = gem.nivel_agua <= 10;
   gem.bomba_ar = !crit;
   if(crit) gem.bomba_agua = false;
@@ -922,6 +1092,7 @@ function diagnosticarSimulador(minDecorridos){
 function onSimSlider(campo, val){
   if(modoHardwareReal) return;
   gem[campo] = parseFloat(val);
+  sincronizarSliders(gem);
   diagnosticarSimulador(0);
   atualizarInterface();
 }
@@ -948,12 +1119,13 @@ function alternarDemonstracao(){
   }
   demonstracaoAtiva = !demonstracaoAtiva;
   const b = $('btn-sim-toggle');
+  const bm = $('btn-sim-mob');
   if(demonstracaoAtiva){
-    b.textContent = '⏸ PAUSAR SIMULADOR';
-    b.className = 'ctk-btn btn-red';
+    b.textContent = '⏸ PAUSAR SIMULADOR'; b.className = 'ctk-btn btn-red';
+    bm.textContent = '⏸ Pausar'; bm.className = 'ctk-btn btn-red';
   } else {
-    b.textContent = '▶ INICIAR SIMULADOR';
-    b.className = 'ctk-btn btn-amber';
+    b.textContent = '▶ INICIAR SIMULADOR'; b.className = 'ctk-btn btn-amber';
+    bm.textContent = '▶ Sim'; bm.className = 'ctk-btn btn-amber';
   }
 }
 
@@ -986,7 +1158,7 @@ function atualizarResumosReceita(cfg){
   const pad = n => String(n).padStart(2,'0');
   $('res-luz').textContent = `☀️ Iluminação: ${Number(cfg.fotoperiodo).toFixed(1)} h/dia (Início ${pad(cfg.inicio_luz)}:${pad(cfg.inicio_minuto||0)})`;
   $('res-bomba').textContent = `💧 Irrigação: ${cfg.bomba_on}m ON / ${cfg.bomba_off}m OFF`;
-  $('res-fan').textContent = `💨 Clima: Exaustão > ${Number(cfg.temp_ar_max).toFixed(1)}°C`;
+  $('res-fan').textContent = `💨 Clima: Exaustão > ${Number(cfg.temp_ar_max).toFixed(1)}°C / ${Number(cfg.umidade_max).toFixed(0)}% (Hist. -2°C / -5%)`;
   $('res-ph').textContent = `🧪 pH: ${cfg.ph_min} a ${cfg.ph_max}`;
   $('res-ec').textContent = `⚡ EC: ${cfg.ec_min} a ${cfg.ec_max}`;
   $('res-tar').textContent = `🌡️ Ar: ${cfg.temp_ar_min} a ${cfg.temp_ar_max} °C`;
@@ -998,9 +1170,9 @@ function atualizarResumosReceita(cfg){
     if(el) el.classList.toggle('active', (cfg.fase || 'VEGETATIVO').indexOf(f.slice(0,4)) === 0);
   });
 
-  // Guia de correção nutricional (mesma fórmula do horta.py)
   const d = modoHardwareReal ? ultimoEsp : gem;
-  const litros = Math.max(0.5, (d.nivel_agua / 100) * 10.0);
+  const capLitros = Math.max(0.5, parseFloat($('in-vol-litros').value) || gem.volume_litros || 10.0);
+  const litros = Math.max(0.5, (d.nivel_agua / 100) * capLitros);
   const taxa = parseFloat($('in-fert-taxa').value) || 0.84;
   const ecAlvo = (cfg.ec_min + cfg.ec_max) / 2;
   const phAlvo = (cfg.ph_min + cfg.ph_max) / 2;
@@ -1022,29 +1194,35 @@ function atualizarInterface(){
   $('lbl-sub-cultivo').textContent = `${cultNome} • Fase: ${d.fase || cfg.fase} • Dia: ${d.dia_cultivo || 0} (${origem})`;
 
   const saude = Math.round(d.saude ?? 100);
-  const corSaude = saude > 80 ? 'var(--green)' : (saude >= 40 ? 'var(--amber)' : 'var(--red)');
+  const statusSaude = saude >= 90 ? 'EXCELENTE' : (saude >= 70 ? 'BOA' : (saude >= 50 ? 'ATENÇÃO' : 'CRÍTICO'));
+  const corSaude = saude >= 70 ? 'var(--green)' : (saude >= 50 ? 'var(--amber)' : 'var(--red)');
   $('lbl-saude-pct').textContent = saude + '%';
   $('lbl-saude-pct').style.color = corSaude;
   $('card-saude').style.borderColor = corSaude;
 
   const probs = [];
+  if(modoHardwareReal && d.dht_ok === false) probs.push('• Sensor DHT22 offline (GPIO 4)');
+  if(modoHardwareReal && d.ds18_ok === false) probs.push('• Sensor DS18B20 offline (GPIO 13)');
   if(d.ph < cfg.ph_min) probs.push(`• pH baixo (${d.ph.toFixed(2)} < ${cfg.ph_min})`);
   else if(d.ph > cfg.ph_max) probs.push(`• pH alto (${d.ph.toFixed(2)} > ${cfg.ph_max})`);
   if(d.ec < cfg.ec_min) probs.push(`• EC baixa (${d.ec.toFixed(1)} < ${cfg.ec_min})`);
   else if(d.ec > cfg.ec_max) probs.push(`• EC alta (${d.ec.toFixed(1)} > ${cfg.ec_max})`);
   if(d.temperatura_ar < cfg.temp_ar_min) probs.push(`• Ar frio (${d.temperatura_ar.toFixed(1)}°C)`);
   else if(d.temperatura_ar > cfg.temp_ar_max) probs.push(`• Ar quente (${d.temperatura_ar.toFixed(1)}°C)`);
+  if(d.umidade_ar < cfg.umidade_min) probs.push(`• Umidade baixa (${d.umidade_ar.toFixed(0)}%)`);
+  else if(d.umidade_ar > cfg.umidade_max) probs.push(`• Umidade alta (${d.umidade_ar.toFixed(0)}%)`);
   if(d.temperatura_agua < cfg.temp_agua_min) probs.push(`• Água fria (${d.temperatura_agua.toFixed(1)}°C)`);
   else if(d.temperatura_agua > cfg.temp_agua_max) probs.push(`• Água quente (${d.temperatura_agua.toFixed(1)}°C)`);
-  if(d.nivel_agua < 20) probs.push('• Reservatório baixo / Seco');
+  if(d.nivel_agua <= 20) probs.push('• Reservatório baixo / Seco');
 
-  if(probs.length === 0 && saude > 80){
-    $('lbl-saude-txt').textContent = '✅ Condições ideais para o desenvolvimento';
+  if(probs.length === 0 && saude >= 70){
+    $('lbl-saude-txt').textContent = `✅ ${statusSaude}: Condições ideais para o desenvolvimento`;
     $('lbl-saude-txt').style.color = 'var(--green)';
   } else {
-    $('lbl-saude-txt').textContent = '⚠️ Anomalias Detectadas:\n' + probs.join('\n');
-    $('lbl-saude-txt').style.color = 'var(--red)';
+    $('lbl-saude-txt').textContent = `⚠️ ${statusSaude} — Anomalias:\n` + probs.join('\n');
+    $('lbl-saude-txt').style.color = corSaude;
   }
+  dispararAlertaTelefone(probs, saude);
 
   $('d-temp').textContent = d.temperatura_ar.toFixed(1) + ' °C';
   $('d-umid').textContent = d.umidade_ar.toFixed(0) + ' %';
@@ -1054,7 +1232,6 @@ function atualizarInterface(){
   $('d-nivel').textContent = d.nivel_agua > 90 ? 'OK (100%)' : d.nivel_agua.toFixed(0) + '%';
   $('d-nivel').style.color = d.nivel_agua > 20 ? 'var(--green)' : 'var(--red)';
 
-  // Status Exaustor e Luz idênticos ao janela_principal.py
   let fanTxt = 'OFF (Auto)', fanCol = 'var(--muted)';
   if(d.modo_exaustor === 1){ fanTxt = 'ON (Manual)'; fanCol = 'var(--green)'; }
   else if(d.modo_exaustor === 2){ fanTxt = 'OFF (Manual)'; fanCol = 'var(--red)'; }
@@ -1069,7 +1246,6 @@ function atualizarInterface(){
   else if(d.modo_luz === 2){ luzTxt = 'OFF (Manual)'; luzCol = 'var(--red)'; }
   $('d-luz').textContent = luzTxt; $('d-luz').style.color = luzCol;
 
-  // Segmented buttons de atuadores
   const setSeg = (p, m) => { for(let i=0;i<3;i++) $(p+'-'+i).classList.toggle('active', m===i); };
   setSeg('seg-luz', d.modo_luz);
   setSeg('seg-fan', d.modo_exaustor);
@@ -1078,14 +1254,12 @@ function atualizarInterface(){
   $('lbl-bomba-ar').textContent = `AR: ${d.bomba_ar ? 'ON' : 'PARADO'} | ÁGUA: ${d.bomba_agua ? 'ON' : 'OFF'}`;
   $('lbl-bomba-ar').style.color = d.bomba_ar ? 'var(--green)' : 'var(--red)';
 
-  // Metas nos sliders
   $('sm-tar').textContent = `Meta: ${cfg.temp_ar_min} a ${cfg.temp_ar_max} °C`;
   $('sm-umi').textContent = `Meta: ${cfg.umidade_min} a ${cfg.umidade_max} %`;
   $('sm-tag').textContent = `Meta: ${cfg.temp_agua_min} a ${cfg.temp_agua_max} °C`;
   $('sm-ph').textContent  = `Meta: ${cfg.ph_min} a ${cfg.ph_max}`;
   $('sm-ec').textContent  = `Meta: ${cfg.ec_min} a ${cfg.ec_max} mS/cm`;
 
-  // Comparativo Real vs Gêmeo
   const r = ultimoEsp;
   $('cr-saude').textContent = Math.round(r.saude ?? saude) + '%';
   $('cr-tar').textContent = r.temperatura_ar.toFixed(1) + ' °C';
@@ -1103,21 +1277,27 @@ function atualizarInterface(){
   $('cg-ec').textContent = gem.ec.toFixed(1) + ' mS/cm';
   $('cg-niv').textContent = gem.nivel_agua.toFixed(0) + '%';
 
-  // Relógio topo sidebar
   const pad = n => String(n).padStart(2,'0');
   const dataStr = ultimoEsp.data || new Date().toLocaleDateString('pt-BR');
-  if(modoHardwareReal && ultimoEsp.hora){
-    $('lbl-relogio').textContent = `RTC ${ultimoEsp.hora}  ${dataStr}`;
-  } else {
-    $('lbl-relogio').textContent = `${pad(gem.hora_v)}:${pad(gem.min_v)}  Dia ${gem.dia_cultivo}`;
-  }
+  let txtClk = `${pad(gem.hora_v)}:${pad(gem.min_v)}  Dia ${gem.dia_cultivo}`;
+  if(modoHardwareReal && ultimoEsp.hora) txtClk = `RTC ${ultimoEsp.hora}  ${dataStr}`;
+  $('lbl-relogio').textContent = txtClk;
+  $('lbl-relogio-mob').textContent = txtClk;
 
-  // Info Hardware na aba Config
   $('cfg-info-rede').innerHTML =
-    `• Modo Wi-Fi: <b>${ultimoEsp.wifi_ap ? 'Access Point Reserva (HortaDoFuturo)' : 'Conectado à Rede Local (horta.local)'}</b><br>` +
+    `• Modo Wi-Fi: <b>${ultimoEsp.wifi_ap ? 'Access Point Reserva (HortaDoFuturo)' : 'Rede Local (horta.local)'}</b><br>` +
     `• Endereço IP: <b>http://${ultimoEsp.ip || '192.168.4.1'}</b><br>` +
-    `• Relógio RTC: <b>${ultimoEsp.rtc_ok ? 'DS3231 Ativo (Hardware)' : 'Software Timer'}</b> | Cartão SD: <b>${ultimoEsp.sd_ok ? 'Gravando /telemetria.csv' : 'Não detectado'}</b>`;
+    `• RTC: <b>${ultimoEsp.rtc_ok ? 'DS3231 OK' : 'Soft Timer'}</b> | SD: <b>${ultimoEsp.sd_ok ? 'Gravando' : 'Não inserido'}</b>`;
   $('btn-sd-link').style.display = ultimoEsp.sd_ok ? 'inline-flex' : 'none';
+
+  const setDiag = (id, txt, cor) => { const el = $(id); if(el){ el.textContent = txt; el.style.color = cor; } };
+  setDiag('diag-esp', modoHardwareReal ? `Online (${ultimoEsp.ip || 'Wi-Fi'})` : 'Simulador Local', modoHardwareReal ? 'var(--green)' : 'var(--amber)');
+  setDiag('diag-dht', ultimoEsp.dht_ok === false ? 'OFFLINE (Verificar GPIO 4)' : 'Online (GPIO 4)', ultimoEsp.dht_ok === false ? 'var(--red)' : 'var(--green)');
+  setDiag('diag-ds18', ultimoEsp.ds18_ok === false ? 'OFFLINE (Verificar GPIO 13)' : 'Online (GPIO 13)', ultimoEsp.ds18_ok === false ? 'var(--red)' : 'var(--green)');
+  setDiag('diag-rtc', ultimoEsp.rtc_ok ? 'DS3231 OK (I2C)' : 'Relógio Software (Fallback)', ultimoEsp.rtc_ok ? 'var(--green)' : 'var(--amber)');
+  setDiag('diag-sd', ultimoEsp.sd_ok ? 'Gravando CSV (SPI)' : 'Não inserido', ultimoEsp.sd_ok ? 'var(--green)' : 'var(--muted)');
+  const relEl = $('diag-reles');
+  if(relEl) relEl.textContent = `Luz: ${d.luz ? 'ON' : 'OFF'} | Exaustor: ${d.exaustor ? 'ON' : 'OFF'} | Bomba Água: ${d.bomba_agua ? 'ON' : 'OFF'} | Bomba Ar: ${d.bomba_ar ? 'ON' : 'OFF'}`;
 
   atualizarResumosReceita(cfg);
   desenharTodosGraficos();
@@ -1137,7 +1317,7 @@ function registrarHistorico(){
   if(logsCSV.length > 1000) logsCSV.shift();
 }
 
-function drawPlot(id, series, yMin, yMax, yLabel){
+function drawPlot(id, series, yMin, yMax){
   const c = $(id);
   if(!c || !c.offsetWidth) return;
   const dpr = window.devicePixelRatio || 1;
@@ -1148,18 +1328,17 @@ function drawPlot(id, series, yMin, yMax, yLabel){
   ctx.fillStyle = '#050B14';
   ctx.fillRect(0, 0, w, h);
 
-  const pL = 44, pR = 14, pT = 18, pB = 24;
+  const pL = 38, pR = 12, pT = 18, pB = 22;
   const gw = w - pL - pR, gh = h - pT - pB;
   const yOf = v => pT + gh - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * gh;
 
-  // Eixos #1E293B e ticks #94A3B8 como configurar_estilo_eixo() do matplotlib
   ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 1;
-  ctx.fillStyle = '#94A3B8'; ctx.font = '11px "Segoe UI",sans-serif'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#94A3B8'; ctx.font = '10px "Segoe UI",sans-serif'; ctx.textAlign = 'right';
   for(let i = 0; i <= 4; i++){
     const v = yMin + (yMax - yMin) * (i / 4);
     const y = yOf(v);
     ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + gw, y); ctx.stroke();
-    ctx.fillText(v.toFixed(yMax - yMin <= 5 ? 1 : 0), pL - 6, y + 4);
+    ctx.fillText(v.toFixed(yMax - yMin <= 5 ? 1 : 0), pL - 5, y + 3);
   }
   ctx.beginPath();
   ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + gh); ctx.lineTo(pL + gw, pT + gh);
@@ -1181,50 +1360,48 @@ function drawPlot(id, series, yMin, yMax, yLabel){
     ctx.setLineDash([]);
   });
 
-  // Legenda no canto superior direito
   if(series.length > 1){
-    let lx = pL + gw - 8;
-    ctx.font = 'bold 11px "Segoe UI",sans-serif';
+    let lx = pL + gw - 6;
+    ctx.font = 'bold 10.5px "Segoe UI",sans-serif';
     for(let i = series.length - 1; i >= 0; i--){
       const s = series[i];
       const tw = ctx.measureText(s.label).width;
       ctx.fillStyle = '#F8FAFC';
       ctx.textAlign = 'right';
-      ctx.fillText(s.label, lx, pT + 12);
+      ctx.fillText(s.label, lx, pT + 10);
       ctx.fillStyle = s.color;
-      ctx.fillRect(lx - tw - 16, pT + 4, 12, 4);
-      lx -= tw + 28;
+      ctx.fillRect(lx - tw - 14, pT + 3, 10, 4);
+      lx -= tw + 24;
     }
   }
 }
 
 function desenharTodosGraficos(){
   const corSaude = modoHardwareReal ? '#38BDF8' : '#F59E0B';
-  drawPlot('cv-saude', [{ label:'Saúde (%)', data:hist.saude, color:corSaude }], 0, 105, 'Saúde (%)');
+  drawPlot('cv-saude', [{ label:'Saúde (%)', data:hist.saude, color:corSaude }], 0, 105);
   drawPlot('cv-nutri', [
     { label:'pH', data:modoHardwareReal ? hist.ph.real : hist.ph.gem, color:'#38BDF8' },
     { label:'EC', data:modoHardwareReal ? hist.ec.real : hist.ec.gem, color:'#FB923C' }
-  ], 0, 14, 'pH / EC');
+  ], 0, 14);
   drawPlot('cv-termico', [
     { label:'Ar', data:modoHardwareReal ? hist.temp_ar.real : hist.temp_ar.gem, color:'#EF4444' },
     { label:'Água', data:modoHardwareReal ? hist.temp_agua.real : hist.temp_agua.gem, color:'#2DD4BF' }
-  ], 10, 45, 'Temp (°C)');
+  ], 10, 45);
 
   const mapa = {
     ph: { min:4, max:9, lbl:'pH' },
-    ec: { min:0, max:3, lbl:'EC (mS/cm)' },
-    temp_ar: { min:10, max:40, lbl:'Temp Ar (°C)' },
-    temp_agua: { min:10, max:35, lbl:'Temp Água (°C)' },
-    umidade: { min:0, max:100, lbl:'Umidade (%)' }
+    ec: { min:0, max:3, lbl:'EC' },
+    temp_ar: { min:10, max:40, lbl:'T.Ar' },
+    temp_agua: { min:10, max:35, lbl:'T.Água' },
+    umidade: { min:0, max:100, lbl:'Umid' }
   };
   const m = mapa[paramSincAtivo];
   drawPlot('cv-sinc', [
     { label: m.lbl + ' Gêmeo', data: hist[paramSincAtivo].gem, color:'#F59E0B' },
-    { label: m.lbl + ' ESP32 Real', data: hist[paramSincAtivo].real, color:'#38BDF8', dashed:true }
-  ], m.min, m.max, m.lbl);
+    { label: m.lbl + ' ESP32', data: hist[paramSincAtivo].real, color:'#38BDF8', dashed:true }
+  ], m.min, m.max);
 }
 
-// ==================== COMANDOS PARA O ESP32 ====================
 async function enviarComandoESP32(pacote, logMsg){
   try{
     const r = await fetch('/api/cmd', {
@@ -1263,7 +1440,6 @@ function aplicarCalibracao(){
     `[SUCESSO] Calibração transmitida ao ESP32! Offset pH: ${off.toFixed(2)}, Fator EC: ${fat.toFixed(2)}`);
 }
 
-// ==================== RECEITAS, MODAIS & CULTIVOS ====================
 function popularDropdowns(){
   const s1 = $('sel-cultivo-salvo');
   s1.innerHTML = '';
@@ -1285,15 +1461,50 @@ function carregarCultivoSalvo(nome){
   $('sel-especie').value = c.cultura;
   $('in-fert-nome').value = c.fertilizante || 'Flex Azul + Vermelho (A+B)';
   $('in-fert-taxa').value = c.taxa_ab || 0.84;
+  $('in-vol-litros').value = Number(c.volume_litros || 10.0).toFixed(1);
   diagnosticarSimulador(0);
   atualizarInterface();
   addMatrixLog(`[INFO] Cultivo '${nome}' carregado com sucesso!`);
+}
+
+function excluirCultivoSalvo(){
+  const nome = $('sel-cultivo-salvo').value;
+  const chaves = Object.keys(cultivosSalvos);
+  if(!nome || chaves.length <= 1){
+    alert('Mantenha pelo menos 1 cultivo salvo no sistema.');
+    return;
+  }
+  if(!confirm(`Excluir o cultivo salvo "${nome}"?`)) return;
+  delete cultivosSalvos[nome];
+  persistirStorageLocal();
+  popularDropdowns();
+  const prox = Object.keys(cultivosSalvos)[0];
+  $('sel-cultivo-salvo').value = prox;
+  carregarCultivoSalvo(prox);
+  addMatrixLog(`[INFO] Cultivo '${nome}' excluído.`);
+}
+
+function excluirEspecieCustom(){
+  const nome = $('sel-especie').value;
+  if(!nome) return;
+  if(ESPECIES_PADRAO_KEYS.includes(nome)){
+    alert(`"${nome}" é uma espécie padrão de fábrica. Você pode excluir apenas espécies customizadas.`);
+    return;
+  }
+  if(!confirm(`Excluir a espécie "${nome}"?`)) return;
+  delete ESPECIES_BASE[nome];
+  persistirStorageLocal();
+  popularDropdowns();
+  $('sel-especie').value = 'ALFACE';
+  selecionarEspecie('ALFACE');
+  addMatrixLog(`[INFO] Espécie '${nome}' excluída.`);
 }
 
 function selecionarEspecie(espNome){
   const base = ESPECIES_BASE[espNome];
   if(!base) return;
   Object.assign(gem, base, { cultura:espNome });
+  $('in-vol-litros').value = Number(gem.volume_litros || 10.0).toFixed(1);
   diagnosticarSimulador(0);
   atualizarInterface();
   addMatrixLog(`[INFO] Espécie carregada: ${espNome} (Metas aplicadas)`);
@@ -1359,14 +1570,34 @@ function salvarModalMetas(){
 
 function salvarNovaEspecie(){
   const nome = ($('m-esp-nome').value || '').trim().toUpperCase();
-  const foto = parseFloat($('m-esp-foto').value) || 16;
   if(!nome) return;
-  ESPECIES_BASE[nome] = { ph_min:5.8, ph_max:6.3, ec_min:1.2, ec_max:2.0, temp_ar_min:18, temp_ar_max:28, temp_agua_min:18, temp_agua_max:24, umidade_min:60, umidade_max:80, fotoperiodo:foto };
+  const phMin = parseFloat($('m-esp-ph-min').value) || 5.8;
+  const phMax = parseFloat($('m-esp-ph-max').value) || 6.5;
+  const ecMin = parseFloat($('m-esp-ec-min').value) || 1.2;
+  const ecMax = parseFloat($('m-esp-ec-max').value) || 2.0;
+  const tarMin = parseFloat($('m-esp-tar-min').value) || 18;
+  const tarMax = parseFloat($('m-esp-tar-max').value) || 28;
+  const tagMin = parseFloat($('m-esp-tag-min').value) || 18;
+  const tagMax = parseFloat($('m-esp-tag-max').value) || 24;
+  const umiMin = parseFloat($('m-esp-umi-min').value) || 55;
+  const umiMax = parseFloat($('m-esp-umi-max').value) || 80;
+  const foto = Math.max(0, Math.min(24, parseFloat($('m-esp-foto').value) || 16));
+  const vol = Math.max(0.5, Math.min(500, parseFloat($('m-esp-vol').value) || 10.0));
+  if(phMin > phMax || ecMin > ecMax || tarMin > tarMax || tagMin > tagMax || umiMin > umiMax){
+    alert('Verifique os limites: nenhum valor mínimo pode ser maior que o máximo.');
+    return;
+  }
+  ESPECIES_BASE[nome] = {
+    ph_min:phMin, ph_max:phMax, ec_min:ecMin, ec_max:ecMax,
+    temp_ar_min:tarMin, temp_ar_max:tarMax, temp_agua_min:tagMin, temp_agua_max:tagMax,
+    umidade_min:umiMin, umidade_max:umiMax, fotoperiodo:foto, volume_litros:vol
+  };
+  persistirStorageLocal();
   popularDropdowns();
   $('sel-especie').value = nome;
   selecionarEspecie(nome);
   fecharModais();
-  addMatrixLog(`[SUCESSO] Nova espécie '${nome}' cadastrada!`);
+  addMatrixLog(`[SUCESSO] Nova espécie '${nome}' cadastrada com todas as condições ideais!`);
 }
 
 function aplicarCorrecaoSimulador(){
@@ -1385,19 +1616,22 @@ function aplicarCorrecaoSimulador(){
 function salvarReceitaLocal(){
   const nome = ($('in-nome-cultivo').value || 'Cultivo #01').trim();
   gem.cultura = $('sel-especie').value || 'ALFACE';
+  gem.volume_litros = Math.max(0.5, Math.min(500, parseFloat($('in-vol-litros').value) || 10.0));
   cultivosSalvos[nome] = {
     ...gem,
     fertilizante: $('in-fert-nome').value,
     taxa_ab: parseFloat($('in-fert-taxa').value) || 0.84
   };
+  persistirStorageLocal();
   popularDropdowns();
   $('sel-cultivo-salvo').value = nome;
   atualizarInterface();
-  addMatrixLog(`[SUCESSO] Cultivo '${nome}' salvo localmente!`);
+  addMatrixLog(`[SUCESSO] Cultivo '${nome}' salvo localmente (${gem.volume_litros.toFixed(1)}L)!`);
 }
 
 function sincronizarReceitaESP32(){
   gem.cultura = $('sel-especie').value || 'ALFACE';
+  gem.volume_litros = Math.max(0.5, Math.min(500, parseFloat($('in-vol-litros').value) || 10.0));
   enviarComandoESP32({
     cmd:'set_config',
     cultura: gem.cultura,
@@ -1411,8 +1645,9 @@ function sincronizarReceitaESP32(){
     inicio_luz: gem.inicio_luz,
     inicio_minuto: gem.inicio_minuto || 0,
     bomba_on: gem.bomba_on,
-    bomba_off: gem.bomba_off
-  }, '[SUCESSO] Parâmetros da receita sincronizados com o ESP32 via Wi-Fi!');
+    bomba_off: gem.bomba_off,
+    volume_litros: gem.volume_litros
+  }, `[SUCESSO] Receita '${gem.cultura}' (${gem.volume_litros.toFixed(1)}L) sincronizada com o ESP32 via Wi-Fi!`);
 }
 
 function sincronizarRelogioRTC(){
@@ -1458,11 +1693,12 @@ function aplicarTelemetriaESP32(d){
   ultimoEsp = { ...ultimoEsp, ...d };
   if(!receitaSincronizadaInicial || modoHardwareReal){
     receitaSincronizadaInicial = true;
-    ['cultura','fase','ph_min','ph_max','ec_min','ec_max','temp_ar_min','temp_ar_max','temp_agua_min','temp_agua_max','umidade_min','umidade_max','fotoperiodo','inicio_luz','inicio_minuto','bomba_on','bomba_off','modo_luz','modo_exaustor','modo_bomba_agua','offset_ph','fator_ec'].forEach(k => {
+    ['cultura','fase','ph_min','ph_max','ec_min','ec_max','temp_ar_min','temp_ar_max','temp_agua_min','temp_agua_max','umidade_min','umidade_max','fotoperiodo','inicio_luz','inicio_minuto','bomba_on','bomba_off','volume_litros','modo_luz','modo_exaustor','modo_bomba_agua','offset_ph','fator_ec'].forEach(k => {
       if(d[k] !== undefined) gem[k] = d[k];
     });
     if(document.activeElement !== $('in-off-ph')) $('in-off-ph').value = Number(d.offset_ph ?? 0).toFixed(1);
     if(document.activeElement !== $('in-fat-ec')) $('in-fat-ec').value = Number(d.fator_ec ?? 1).toFixed(2);
+    if(d.volume_litros !== undefined && document.activeElement !== $('in-vol-litros')) $('in-vol-litros').value = Number(d.volume_litros).toFixed(1);
   }
   if(modoHardwareReal){
     ['temperatura_ar','umidade_ar','temperatura_agua','ph','ec','nivel_agua','saude','dia_cultivo','luz','exaustor','bomba_agua','bomba_ar'].forEach(k => {
@@ -1495,7 +1731,6 @@ async function cicloPolling(){
     const r = await fetch('/api/status', { cache:'no-store' });
     if(!r.ok) throw new Error();
     const d = await r.json();
-    addMatrixLog('[ESP32] ' + JSON.stringify(d));
     aplicarTelemetriaESP32(d);
   }catch(e){
     if(modoHardwareReal){

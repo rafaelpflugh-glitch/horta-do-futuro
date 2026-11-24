@@ -368,13 +368,13 @@ class JanelaPrincipal(ctk.CTk):
             seg.set("AUTO")
             return seg
 
-        self.seg_modo_luz = criar_linha_atuador(c4, "☀️ Painel LED Grow (Relé 1):", "luz")
-        self.seg_modo_exaustor = criar_linha_atuador(c4, "💨 Exaustor Climático (Relé 2):", "exaustor")
-        self.seg_modo_bomba = criar_linha_atuador(c4, "💧 Bomba Submersa DWC (Relé 3):", "bomba_agua")
+        self.seg_modo_luz = criar_linha_atuador(c4, "☀️ Painel LED Grow (Relé 3):", "luz")
+        self.seg_modo_exaustor = criar_linha_atuador(c4, "💨 Exaustor Climático (Relé 4):", "exaustor")
+        self.seg_modo_bomba = criar_linha_atuador(c4, "💧 Bomba Submersa DWC (Relé 1):", "bomba_agua")
 
         f_ar_dwc = ctk.CTkFrame(c4, fg_color="#02040A", corner_radius=8, border_width=1, border_color="#1E293B")
         f_ar_dwc.pack(fill="x", padx=14, pady=(4, 14))
-        ctk.CTkLabel(f_ar_dwc, text="🫧 Oxigenador DWC (Relé 4 - Contínuo):", font=("Segoe UI", 12, "bold"), text_color="#CBD5E1").pack(side="left", padx=14, pady=10)
+        ctk.CTkLabel(f_ar_dwc, text="🫧 Oxigenador DWC (Relé 2 - Contínuo):", font=("Segoe UI", 12, "bold"), text_color="#CBD5E1").pack(side="left", padx=14, pady=10)
         self.label_status_bomba_ar = ctk.CTkLabel(f_ar_dwc, text="OPERANDO (OK)", font=("Segoe UI", 12, "bold"), text_color="#10B981")
         self.label_status_bomba_ar.pack(side="right", padx=16, pady=10)
 
@@ -600,7 +600,8 @@ class JanelaPrincipal(ctk.CTk):
         lbl_l = ctk.CTkFrame(box_cultivos, fg_color="transparent")
         lbl_l.pack(fill="x", pady=(0, 4))
         ctk.CTkLabel(lbl_l, text="Meus Cultivos Salvos", text_color="#CBD5E1", font=("Segoe UI", 12)).pack(side="left")
-        ctk.CTkButton(lbl_l, text="＋ Novo", command=self.acao_novo_cultivo_limpo, width=80, height=28, fg_color="#1E293B", hover_color="#334155", text_color="#38BDF8", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right")
+        ctk.CTkButton(lbl_l, text="🗑️", command=self.excluir_cultivo_salvo, width=36, height=28, fg_color="#1E293B", hover_color="#7F1D1D", text_color="#EF4444", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right", padx=(4, 0))
+        ctk.CTkButton(lbl_l, text="＋ Novo", command=self.acao_novo_cultivo_limpo, width=72, height=28, fg_color="#1E293B", hover_color="#334155", text_color="#38BDF8", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right")
 
         self.combo_cultivos_salvos = ctk.CTkComboBox(box_cultivos, values=list(self.cultivos_salvos_cache.keys()), command=self.carregar_cultivo_salvo, fg_color="#02040A", border_color="#1E293B", button_color="#1E293B", height=38, font=("Segoe UI", 13, "bold"))
         self.combo_cultivos_salvos.pack(fill="x")
@@ -611,7 +612,8 @@ class JanelaPrincipal(ctk.CTk):
         lbl_c = ctk.CTkFrame(box_cultura, fg_color="transparent")
         lbl_c.pack(fill="x", pady=(0, 4))
         ctk.CTkLabel(lbl_c, text="Tipo de Planta", text_color="#CBD5E1", font=("Segoe UI", 12)).pack(side="left")
-        ctk.CTkButton(lbl_c, text="＋ Nova", command=self.abrir_modal_nova_cultura, width=80, height=28, fg_color="#1E293B", hover_color="#334155", text_color="#F59E0B", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right")
+        ctk.CTkButton(lbl_c, text="🗑️", command=self.excluir_especie_custom, width=36, height=28, fg_color="#1E293B", hover_color="#7F1D1D", text_color="#EF4444", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right", padx=(4, 0))
+        ctk.CTkButton(lbl_c, text="＋ Nova", command=self.abrir_modal_nova_cultura, width=72, height=28, fg_color="#1E293B", hover_color="#334155", text_color="#F59E0B", font=("Segoe UI", 11, "bold"), corner_radius=6).pack(side="right")
 
         self.combo_cultura = ctk.CTkComboBox(box_cultura, values=self.listar_todas_culturas(), command=self.carregar_cultura, fg_color="#02040A", border_color="#1E293B", button_color="#1E293B", height=38, font=("Segoe UI", 13, "bold"))
         self.combo_cultura.pack(fill="x")
@@ -727,6 +729,13 @@ class JanelaPrincipal(ctk.CTk):
         self.entry_taxa_ab = ctk.CTkEntry(f_taxa, width=80, fg_color="#02040A", border_color="#1E293B", height=36, font=("Segoe UI", 12, "bold"), justify="center")
         self.entry_taxa_ab.pack(side="right")
 
+        f_vol = ctk.CTkFrame(nut_box, fg_color="transparent")
+        f_vol.pack(fill="x", padx=4, pady=4)
+        ctk.CTkLabel(f_vol, text="🪣 Volume Reservatório (L):", text_color="#CBD5E1", font=("Segoe UI", 12)).pack(side="left")
+        self.entry_volume_litros = ctk.CTkEntry(f_vol, width=80, fg_color="#02040A", border_color="#1E293B", height=36, font=("Segoe UI", 12, "bold"), justify="center")
+        self.entry_volume_litros.pack(side="right")
+        self.entry_volume_litros.insert(0, "10.0")
+
         botoes_acao_receita = ctk.CTkFrame(col3, fg_color="transparent")
         botoes_acao_receita.pack(fill="x", padx=18, pady=(16, 20))
         ctk.CTkButton(botoes_acao_receita, text="💾 SALVAR", command=self.salvar_receita_local, height=42, fg_color="#0F172A", hover_color="#1E293B", text_color="#F8FAFC", font=("Segoe UI", 12, "bold"), corner_radius=6).pack(side="left", expand=True, padx=(0, 6))
@@ -739,8 +748,8 @@ class JanelaPrincipal(ctk.CTk):
     def abrir_modal_automacao(self):
         try:
             top = ctk.CTkToplevel(self)
-            top.title("Configurar Automação (Ciclos & Clima)")
-            top.geometry("420x560")
+            top.title("Configurar Automação (Luz & Bomba)")
+            top.geometry("420x450")
             top.attributes("-topmost", True)
             top.configure(fg_color="#050B14")
 
@@ -770,9 +779,11 @@ class JanelaPrincipal(ctk.CTk):
             e_boff = criar_input(f_form, "Bomba Submersa - PAUSA (min):", getattr(cfg, 'bomba_off_min', 45))
             
             ctk.CTkFrame(f_form, height=1, fg_color="#1E293B").pack(fill="x", padx=16, pady=6)
-            
-            e_fex = criar_input(f_form, "Exaustor se Ar > (°C):", getattr(cfg, 'fan_exaustao_trigger', 28.0))
-            e_fin = criar_input(f_form, "Insuflador se Ar > (°C):", getattr(cfg, 'fan_insuflacao_trigger', 25.0))
+            ctk.CTkLabel(
+                f_form,
+                text="💨 O Exaustor (Relé 4) aciona automaticamente quando Temp. Ar > Máx ou Umidade > Máx (com histerese de -2°C / -5%). Ajuste esses limites em 'Limites Biológicos'.",
+                font=("Segoe UI", 11), text_color="#94A3B8", wraplength=340, justify="left"
+            ).pack(padx=16, pady=(4, 10))
 
             def salvar():
                 try:
@@ -781,8 +792,6 @@ class JanelaPrincipal(ctk.CTk):
                     minuto = int(e_min.get())
                     bon = int(e_bon.get())
                     boff = int(e_boff.get())
-                    fex = float(e_fex.get().replace(",", "."))
-                    fin = float(e_fin.get().replace(",", "."))
 
                     if not (0 <= foto <= 24):
                         raise ValueError("Fotoperíodo deve estar entre 0 e 24h.")
@@ -796,10 +805,8 @@ class JanelaPrincipal(ctk.CTk):
                     cfg.inicio_luz_minuto = minuto
                     cfg.bomba_on_min = bon
                     cfg.bomba_off_min = boff
-                    cfg.fan_exaustao_trigger = fex
-                    cfg.fan_insuflacao_trigger = fin
 
-                    self.horta.aplicar_parametros_automacao(bon, boff, fex, fin)
+                    self.horta.aplicar_parametros_automacao(bon, boff, cfg.temperatura_ar_max, cfg.temperatura_ar_max)
                     self.horta.executar_automacao()
                     self.atualizar_resumos_visuais()
                     self.atualizar_interface()
@@ -891,7 +898,7 @@ class JanelaPrincipal(ctk.CTk):
         m = getattr(cfg, 'inicio_luz_minuto', 0)
         self.lbl_resumo_luz.configure(text=f"☀️ Iluminação: {getattr(cfg, 'fotoperiodo_horas', 18.0)} h/dia (Início {h:02d}:{m:02d})")
         self.lbl_resumo_bomba.configure(text=f"💧 Irrigação: {getattr(cfg, 'bomba_on_min', 15)}m ON / {getattr(cfg, 'bomba_off_min', 45)}m OFF")
-        self.lbl_resumo_fan.configure(text=f"💨 Clima: Exaustão > {getattr(cfg, 'fan_exaustao_trigger', 28.0)}°C")
+        self.lbl_resumo_fan.configure(text=f"💨 Clima: Exaustão > {getattr(cfg, 'temperatura_ar_max', 26.0)}°C / {getattr(cfg, 'umidade_ar_max', 80.0)}% (Hist. -2°C / -5%)")
         
         self.lbl_resumo_ph.configure(text=f"🧪 pH: {getattr(cfg, 'ph_min', 5.5)} a {getattr(cfg, 'ph_max', 6.5)}")
         self.lbl_resumo_ec.configure(text=f"⚡ EC: {getattr(cfg, 'ec_min', 1.0)} a {getattr(cfg, 'ec_max', 1.8)}")
@@ -958,6 +965,9 @@ class JanelaPrincipal(ctk.CTk):
             self.entry_nome_fertilizante.insert(0, getattr(self.horta, 'nome_fertilizante', 'Flex Azul + Vermelho'))
             self.entry_taxa_ab.delete(0, "end")
             self.entry_taxa_ab.insert(0, str(getattr(self.horta, 'gramas_por_litro_recomendado', 0.84)))
+            if hasattr(self, "entry_volume_litros"):
+                self.entry_volume_litros.delete(0, "end")
+                self.entry_volume_litros.insert(0, f"{getattr(config, 'volume_litros', 10.0):.1f}")
             
             self.atualizar_resumos_visuais()
         except Exception:
@@ -980,7 +990,45 @@ class JanelaPrincipal(ctk.CTk):
             self.horta.gramas_por_litro_recomendado = float(self.entry_taxa_ab.get().replace(",", "."))
         except Exception:
             pass
+        if hasattr(self, "entry_volume_litros"):
+            try:
+                vol = float(self.entry_volume_litros.get().replace(",", "."))
+                self.horta.definir_volume_reservatorio(vol)
+            except Exception:
+                pass
         return cfg
+
+    def excluir_cultivo_salvo(self):
+        nome = self.combo_cultivos_salvos.get()
+        if not nome or len(self.cultivos_salvos_cache) <= 1:
+            messagebox.showwarning("Aviso", "Mantenha pelo menos 1 cultivo salvo no sistema.")
+            return
+        if not messagebox.askyesno("Excluir Cultivo", f"Deseja excluir o cultivo salvo '{nome}'?"):
+            return
+        self.cultivos_salvos_cache.pop(nome, None)
+        self.salvar_cultivos_disco()
+        chaves = list(self.cultivos_salvos_cache.keys())
+        self.combo_cultivos_salvos.configure(values=chaves)
+        self.combo_cultivos_salvos.set(chaves[0])
+        self.carregar_cultivo_salvo(chaves[0])
+        self.atualizar_log_serial(f"[INFO] Cultivo '{nome}' excluído.\n")
+
+    def excluir_especie_custom(self):
+        nome = self.combo_cultura.get()
+        if not nome:
+            return
+        if nome in listar_culturas():
+            messagebox.showwarning("Espécie Padrão", f"'{nome}' é uma espécie padrão de fábrica. Exclua apenas espécies customizadas.")
+            return
+        if not messagebox.askyesno("Excluir Espécie", f"Deseja excluir a espécie customizada '{nome}'?"):
+            return
+        self.culturas_customizadas_cache.pop(nome, None)
+        self.salvar_culturas_customizadas_disco()
+        todas = self.listar_todas_culturas()
+        self.combo_cultura.configure(values=todas)
+        self.combo_cultura.set(todas[0])
+        self.carregar_cultura(todas[0])
+        self.atualizar_log_serial(f"[INFO] Espécie '{nome}' excluída.\n")
 
     def acao_novo_cultivo_limpo(self):
         self.entry_nome_cultivo.delete(0, "end")
@@ -1010,46 +1058,72 @@ class JanelaPrincipal(ctk.CTk):
 
     def abrir_modal_nova_cultura(self):
         top = ctk.CTkToplevel(self)
-        top.title("Cadastrar Nova Espécie de Planta")
-        top.geometry("460x310")
+        top.title("Cadastrar Nova Espécie de Planta (Condições Ideais)")
+        top.geometry("470x580")
         top.attributes("-topmost", True)
         top.configure(fg_color="#050B14")
         top.grab_set()
 
-        ctk.CTkLabel(top, text="🌾 CADASTRAR NOVA ESPÉCIE", font=("Segoe UI", 15, "bold"), text_color="#F59E0B").pack(pady=(22, 12))
+        ctk.CTkLabel(top, text="🌾 CADASTRAR NOVA ESPÉCIE", font=("Segoe UI", 15, "bold"), text_color="#F59E0B").pack(pady=(18, 10))
         
-        f_form = ctk.CTkFrame(top, fg_color="transparent")
-        f_form.pack(fill="x", padx=26, pady=4)
+        f_form = ctk.CTkFrame(top, fg_color="#080E1A", corner_radius=10, border_width=1, border_color="#1E293B")
+        f_form.pack(fill="both", expand=True, padx=22, pady=6)
         
-        ctk.CTkLabel(f_form, text="Nome da Espécie (ex: TOMATE):", text_color="#CBD5E1", font=("Segoe UI", 12)).pack(anchor="w")
-        entry_cult = ctk.CTkEntry(f_form, height=40, fg_color="#02040A", border_color="#1E293B", font=("Segoe UI", 13, "bold"))
-        entry_cult.pack(fill="x", pady=(4, 12))
+        ctk.CTkLabel(f_form, text="Nome da Espécie (ex: TOMATE, COENTRO):", text_color="#CBD5E1", font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=14, pady=(12, 2))
+        entry_cult = ctk.CTkEntry(f_form, height=36, fg_color="#02040A", border_color="#1E293B", font=("Segoe UI", 13, "bold"))
+        entry_cult.pack(fill="x", padx=14, pady=(0, 8))
 
-        ctk.CTkLabel(f_form, text="Fotoperíodo padrão (Horas de luz):", text_color="#CBD5E1", font=("Segoe UI", 12)).pack(anchor="w")
-        entry_foto = ctk.CTkEntry(f_form, height=40, fg_color="#02040A", border_color="#1E293B", font=("Segoe UI", 13, "bold"))
-        entry_foto.pack(fill="x", pady=(4, 14))
-        entry_foto.insert(0, "16.0")
+        def criar_par(titulo, v1, v2):
+            row = ctk.CTkFrame(f_form, fg_color="transparent")
+            row.pack(fill="x", padx=14, pady=5)
+            ctk.CTkLabel(row, text=titulo, text_color="#CBD5E1", font=("Segoe UI", 12)).pack(side="left")
+            box = ctk.CTkFrame(row, fg_color="transparent")
+            box.pack(side="right")
+            e1 = ctk.CTkEntry(box, width=65, height=32, fg_color="#02040A", border_color="#1E293B", justify="center", font=("Segoe UI", 12, "bold"))
+            e1.pack(side="left"); e1.insert(0, str(v1))
+            ctk.CTkLabel(box, text="até", text_color="#94A3B8", font=("Segoe UI", 11)).pack(side="left", padx=5)
+            e2 = ctk.CTkEntry(box, width=65, height=32, fg_color="#02040A", border_color="#1E293B", justify="center", font=("Segoe UI", 12, "bold"))
+            e2.pack(side="left"); e2.insert(0, str(v2))
+            return e1, e2
+
+        e_ph_min, e_ph_max = criar_par("pH Ideal:", 5.8, 6.5)
+        e_ec_min, e_ec_max = criar_par("EC Ideal (mS/cm):", 1.2, 2.0)
+        e_tar_min, e_tar_max = criar_par("Temp. Ar (°C):", 18.0, 28.0)
+        e_tag_min, e_tag_max = criar_par("Temp. Água (°C):", 18.0, 24.0)
+        e_umi_min, e_umi_max = criar_par("Umidade Ar (%):", 55.0, 80.0)
+        e_foto, e_vol = criar_par("Luz (h) / Vol (L):", 16.0, 10.0)
 
         def salvar():
             nome = entry_cult.get().strip().upper()
+            if not nome:
+                messagebox.showerror("Erro", "Informe o nome da espécie.")
+                return
             try:
-                foto = float(entry_foto.get().replace(",", "."))
-            except ValueError:
-                foto = 16.0
-            if nome:
-                self.culturas_customizadas_cache[nome] = {
-                    "ph_min": 5.8, "ph_max": 6.3, "ec_min": 1.2, "ec_max": 2.0,
-                    "temp_ar_min": 18.0, "temp_ar_max": 28.0, "temp_agua_min": 18.0, "temp_agua_max": 24.0,
-                    "umidade_min": 60.0, "umidade_max": 80.0, "fotoperiodo_horas": foto
-                }
-                self.salvar_culturas_customizadas_disco()
-                self.combo_cultura.configure(values=self.listar_todas_culturas())
-                self.combo_cultura.set(nome)
-                self.carregar_cultura(nome)
-                self.atualizar_log_serial(f"[SUCESSO] Nova espécie '{nome}' cadastrada!\n")
-                top.destroy()
+                ph_min = float(e_ph_min.get().replace(",", ".")); ph_max = float(e_ph_max.get().replace(",", "."))
+                ec_min = float(e_ec_min.get().replace(",", ".")); ec_max = float(e_ec_max.get().replace(",", "."))
+                tar_min = float(e_tar_min.get().replace(",", ".")); tar_max = float(e_tar_max.get().replace(",", "."))
+                tag_min = float(e_tag_min.get().replace(",", ".")); tag_max = float(e_tag_max.get().replace(",", "."))
+                umi_min = float(e_umi_min.get().replace(",", ".")); umi_max = float(e_umi_max.get().replace(",", "."))
+                foto = float(e_foto.get().replace(",", ".")); vol = float(e_vol.get().replace(",", "."))
+                if ph_min > ph_max or ec_min > ec_max or tar_min > tar_max or tag_min > tag_max or umi_min > umi_max:
+                    raise ValueError("Mínimo maior que máximo.")
+            except ValueError as err:
+                messagebox.showerror("Erro de Valor", f"Confira os parâmetros ideais: {err}")
+                return
 
-        ctk.CTkButton(top, text="CADASTRAR ESPÉCIE", command=salvar, fg_color="#F59E0B", hover_color="#D97706", text_color="#02040A", height=40, font=("Segoe UI", 13, "bold"), corner_radius=6).pack(fill="x", padx=26, pady=10)
+            self.culturas_customizadas_cache[nome] = {
+                "ph_min": ph_min, "ph_max": ph_max, "ec_min": ec_min, "ec_max": ec_max,
+                "temp_ar_min": tar_min, "temp_ar_max": tar_max, "temp_agua_min": tag_min, "temp_agua_max": tag_max,
+                "umidade_min": umi_min, "umidade_max": umi_max, "fotoperiodo_horas": foto, "volume_litros": max(0.5, vol)
+            }
+            self.salvar_culturas_customizadas_disco()
+            self.combo_cultura.configure(values=self.listar_todas_culturas())
+            self.combo_cultura.set(nome)
+            self.carregar_cultura(nome)
+            self.atualizar_log_serial(f"[SUCESSO] Nova espécie '{nome}' cadastrada com todas as condições ideais!\n")
+            top.destroy()
+
+        ctk.CTkButton(top, text="CADASTRAR ESPÉCIE", command=salvar, fg_color="#F59E0B", hover_color="#D97706", text_color="#02040A", height=40, font=("Segoe UI", 13, "bold"), corner_radius=6).pack(fill="x", padx=22, pady=(8, 16))
 
     def carregar_cultivo_salvo(self, nome_cultivo):
         if nome_cultivo in self.cultivos_salvos_cache:
@@ -1083,6 +1157,7 @@ class JanelaPrincipal(ctk.CTk):
             
             self.horta.nome_fertilizante = dados.get("fertilizante", "Flex Azul + Vermelho")
             self.horta.gramas_por_litro_recomendado = dados.get("taxa_ab", 0.84)
+            self.horta.definir_volume_reservatorio(dados.get("volume_litros", 10.0))
 
             self.preencher_configuracao()
             self.horta.executar_automacao()
@@ -1103,6 +1178,7 @@ class JanelaPrincipal(ctk.CTk):
                 cfg.temperatura_agua_min = d.get("temp_agua_min", 18.0); cfg.temperatura_agua_max = d.get("temp_agua_max", 24.0)
                 cfg.umidade_ar_min = d.get("umidade_min", 60.0); cfg.umidade_ar_max = d.get("umidade_max", 80.0)
                 cfg.fotoperiodo_horas = d.get("fotoperiodo_horas", 18.0)
+                self.horta.definir_volume_reservatorio(d.get("volume_litros", 10.0))
             else:
                 cfg_cultura = obter_configuracao_cultura(nome)
                 cfg.ph_min = cfg_cultura.ph_min; cfg.ph_max = cfg_cultura.ph_max
@@ -1134,7 +1210,8 @@ class JanelaPrincipal(ctk.CTk):
                 "temp_ar_min": getattr(cfg, 'temperatura_ar_min', 18.0), "temp_ar_max": getattr(cfg, 'temperatura_ar_max', 26.0),
                 "temp_agua_min": getattr(cfg, 'temperatura_agua_min', 18.0), "temp_agua_max": getattr(cfg, 'temperatura_agua_max', 26.0),
                 "umidade_min": getattr(cfg, 'umidade_ar_min', 50.0), "umidade_max": getattr(cfg, 'umidade_ar_max', 80.0),
-                "fertilizante": self.horta.nome_fertilizante, "taxa_ab": self.horta.gramas_por_litro_recomendado
+                "fertilizante": self.horta.nome_fertilizante, "taxa_ab": self.horta.gramas_por_litro_recomendado,
+                "volume_litros": getattr(cfg, "volume_litros", 10.0)
             }
             self.salvar_cultivos_disco()
             self.combo_cultivos_salvos.configure(values=list(self.cultivos_salvos_cache.keys()))
@@ -1183,6 +1260,7 @@ class JanelaPrincipal(ctk.CTk):
                 "inicio_minuto": getattr(cfg, 'inicio_luz_minuto', 0),
                 "bomba_on": getattr(cfg, 'bomba_on_min', 15),
                 "bomba_off": getattr(cfg, 'bomba_off_min', 45),
+                "volume_litros": getattr(cfg, 'volume_litros', 10.0),
                 "fertilizante": self.horta.nome_fertilizante,
                 "taxa_ab": self.horta.gramas_por_litro_recomendado
             }
@@ -1291,13 +1369,39 @@ class JanelaPrincipal(ctk.CTk):
 
         ctk.CTkLabel(c_hw, text="Dica: Em 'AUTO', o sistema detecta automaticamente portas USB/UART (CH340, CP210x, FTDI). Caso o Windows use outro driver, clique em 'Atualizar' e selecione a porta COM manualmente. Lembre-se de fechar o Monitor Serial da Arduino IDE antes de conectar.", font=("Segoe UI", 12), text_color="#94A3B8", wraplength=460, justify="left").pack(anchor="w", padx=20, pady=12)
 
-        c_ser = ctk.CTkFrame(frame, fg_color="#050B14", corner_radius=14, border_width=1, border_color="#1E293B")
-        c_ser.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
-        ctk.CTkLabel(c_ser, text="MONITOR DE COMUNICAÇÃO SERIAL (MATRIX)", font=("Segoe UI", 12, "bold"), text_color="#64748B").pack(pady=(20, 12), anchor="w", padx=20)
-        self.serial_box_text = ctk.CTkTextbox(c_ser, fg_color="#000000", text_color="#00FF66", font=("Consolas", 13), corner_radius=8, border_width=1, border_color="#003311")
-        self.serial_box_text.pack(fill="both", expand=True, padx=20, pady=(0, 20))
-        self.serial_box_text.insert("0.0", "[INFO] Sistema inicializado. Modo Gêmeo Digital / Simulador ativo.\n")
-        self.serial_box_text.configure(state="disabled")
+        c_diag = ctk.CTkFrame(frame, fg_color="#050B14", corner_radius=14, border_width=1, border_color="#1E293B")
+        c_diag.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
+        ctk.CTkLabel(c_diag, text="DIAGNÓSTICO DE HARDWARE & SENSORES", font=("Segoe UI", 12, "bold"), text_color="#64748B").pack(pady=(20, 12), anchor="w", padx=20)
+
+        f_diag_list = ctk.CTkFrame(c_diag, fg_color="#02040A", corner_radius=10, border_width=1, border_color="#1E293B")
+        f_diag_list.pack(fill="x", padx=20, pady=(0, 12))
+
+        def criar_linha_diag(parent, titulo, valor_ini, cor_ini):
+            row = ctk.CTkFrame(parent, fg_color="transparent")
+            row.pack(fill="x", padx=14, pady=6)
+            ctk.CTkLabel(row, text=titulo, font=("Segoe UI", 12), text_color="#CBD5E1").pack(side="left")
+            lbl = ctk.CTkLabel(row, text=valor_ini, font=("Segoe UI", 12, "bold"), text_color=cor_ini)
+            lbl.pack(side="right")
+            return lbl
+
+        self.lbl_diag_esp = criar_linha_diag(f_diag_list, "ESP32 / Comunicação:", "Simulador Local", "#F59E0B")
+        self.lbl_diag_dht = criar_linha_diag(f_diag_list, "Sensor Clima (DHT22):", "Online (GPIO 4)", "#10B981")
+        self.lbl_diag_ds18 = criar_linha_diag(f_diag_list, "Sensor Água (DS18B20):", "Online (GPIO 13)", "#10B981")
+        self.lbl_diag_rtc = criar_linha_diag(f_diag_list, "Relógio Real (DS3231):", "Aguardando ESP32", "#94A3B8")
+        self.lbl_diag_sd = criar_linha_diag(f_diag_list, "Cartão MicroSD (Logs):", "Aguardando ESP32", "#94A3B8")
+        self.lbl_diag_nvs = criar_linha_diag(f_diag_list, "Memória NVS (Receita):", "Persistência Ativa", "#10B981")
+
+        f_reles = ctk.CTkFrame(c_diag, fg_color="#02040A", corner_radius=10, border_width=1, border_color="#1E293B")
+        f_reles.pack(fill="x", padx=20, pady=(0, 12))
+        ctk.CTkLabel(f_reles, text="ESTADO DOS 4 RELÉS (LOW-TRIGGER)", font=("Segoe UI", 11, "bold"), text_color="#64748B").pack(anchor="w", padx=14, pady=(10, 4))
+        self.lbl_diag_reles = ctk.CTkLabel(f_reles, text="Luz: -- | Exaustor: -- | Bomba Água: -- | Bomba Ar: --", font=("Segoe UI", 12, "bold"), text_color="#F8FAFC", justify="left")
+        self.lbl_diag_reles.pack(anchor="w", padx=14, pady=(0, 10))
+
+        f_evt = ctk.CTkFrame(c_diag, fg_color="#02040A", corner_radius=10, border_width=1, border_color="#1E293B")
+        f_evt.pack(fill="x", padx=20, pady=(0, 20))
+        ctk.CTkLabel(f_evt, text="ÚLTIMO EVENTO DO SISTEMA", font=("Segoe UI", 11, "bold"), text_color="#64748B").pack(anchor="w", padx=14, pady=(10, 4))
+        self.lbl_diag_evento = ctk.CTkLabel(f_evt, text="Sistema inicializado. Modo Gêmeo Digital / Simulador ativo.", font=("Segoe UI", 12), text_color="#CBD5E1", wraplength=440, justify="left")
+        self.lbl_diag_evento.pack(anchor="w", padx=14, pady=(0, 12))
 
         return frame
 
@@ -1429,6 +1533,8 @@ class JanelaPrincipal(ctk.CTk):
             cult_esp = str(dados_esp["cultura"]).strip().upper()
             if cult_esp == "MANJERICAO":
                 cult_esp = "MANJERICÃO"
+            elif cult_esp == "RUCULA":
+                cult_esp = "RÚCULA"
             if cult_esp and cult_esp != getattr(cfg, "nome", "").upper():
                 cfg.nome = cult_esp
                 cfg.nome_cultivo = f"{cult_esp.title()} (ESP32)"
@@ -1454,15 +1560,19 @@ class JanelaPrincipal(ctk.CTk):
             ("temp_agua_min", "temperatura_agua_min"), ("temp_agua_max", "temperatura_agua_max"),
             ("umidade_min", "umidade_ar_min"), ("umidade_max", "umidade_ar_max"),
             ("fotoperiodo", "fotoperiodo_horas"), ("inicio_luz", "inicio_luz_hora"),
-            ("bomba_on", "bomba_on_min"), ("bomba_off", "bomba_off_min")
+            ("inicio_minuto", "inicio_luz_minuto"),
+            ("bomba_on", "bomba_on_min"), ("bomba_off", "bomba_off_min"),
+            ("volume_litros", "volume_litros")
         ]:
             if k_json in dados_esp:
                 try:
                     val_novo = float(dados_esp[k_json])
-                    if k_json in ("inicio_luz", "bomba_on", "bomba_off"):
+                    if k_json in ("inicio_luz", "inicio_minuto", "bomba_on", "bomba_off"):
                         val_novo = int(val_novo)
                     if abs(float(getattr(cfg, attr_cfg, 0)) - float(val_novo)) > 0.01:
                         setattr(cfg, attr_cfg, val_novo)
+                        if k_json == "volume_litros":
+                            self.horta.definir_volume_reservatorio(val_novo)
                         mudou_receita = True
                 except Exception:
                     pass
@@ -1579,12 +1689,12 @@ class JanelaPrincipal(ctk.CTk):
     def atualizar_log_serial(self, texto):
         self.log_serial_buffer.append(texto)
         if len(self.log_serial_buffer) > 120: self.log_serial_buffer.pop(0)
+        limpo = texto.strip()
+        if not limpo or limpo.startswith("[ESP32]") or limpo.startswith("{"):
+            return
         try:
-            self.serial_box_text.configure(state="normal")
-            self.serial_box_text.delete("0.0", "end")
-            self.serial_box_text.insert("0.0", "".join(self.log_serial_buffer))
-            self.serial_box_text.see("end")
-            self.serial_box_text.configure(state="disabled")
+            if hasattr(self, "lbl_diag_evento"):
+                self.lbl_diag_evento.configure(text=limpo)
         except Exception:
             pass
 
@@ -1819,28 +1929,37 @@ class JanelaPrincipal(ctk.CTk):
             
         self.label_sub_cultivo.configure(text=f"{cultura_nome} • Fase: {fase_atual} • Dia: {dia_exibicao} ({origem_tempo})")
         
-        saude = dados['saude']
-        self.label_saude_circulo.configure(text=f"{saude:.0f}%", text_color="#10B981" if saude > 80 else ("#F59E0B" if saude >= 40 else "#EF4444"))
-
-        if saude < 40:
-            self.card_saude_container.configure(border_color="#EF4444", border_width=2)
-        elif saude <= 80:
-            self.card_saude_container.configure(border_color="#F59E0B", border_width=2)
+        saude = float(self.ultimo_valor_esp.get("saude", dados['saude'])) if (self.modo_hardware_real and "saude" in self.ultimo_valor_esp) else dados['saude']
+        if saude >= 90:
+            status_saude, cor_saude, borda_w = "EXCELENTE", "#10B981", 1
+        elif saude >= 70:
+            status_saude, cor_saude, borda_w = "BOA", "#10B981", 1
+        elif saude >= 50:
+            status_saude, cor_saude, borda_w = "ATENÇÃO", "#F59E0B", 2
         else:
-            self.card_saude_container.configure(border_color="#10B981", border_width=1)
+            status_saude, cor_saude, borda_w = "CRÍTICO", "#EF4444", 2
+
+        self.label_saude_circulo.configure(text=f"{saude:.0f}%", text_color=cor_saude)
+        self.card_saude_container.configure(border_color=cor_saude, border_width=borda_w)
 
         problemas = []
+        if self.modo_hardware_real and self.ultimo_valor_esp.get("dht_ok") is False:
+            problemas.append("• Sensor DHT22 offline (GPIO 4)")
+        if self.modo_hardware_real and self.ultimo_valor_esp.get("ds18_ok") is False:
+            problemas.append("• Sensor DS18B20 offline (GPIO 13)")
         if dados['ph'] < getattr(cfg, 'ph_min', 5.5): problemas.append(f"• pH baixo ({dados['ph']:.2f} < {cfg.ph_min})")
         elif dados['ph'] > getattr(cfg, 'ph_max', 6.5): problemas.append(f"• pH alto ({dados['ph']:.2f} > {cfg.ph_max})")
-        if dados['ec'] < getattr(cfg, 'ec_min', 1.0): problemas.append(f"• EC baixa ({dados['ec']:.1f} < {cfg.ec_min})")
-        elif dados['ec'] > getattr(cfg, 'ec_max', 1.8): problemas.append(f"• EC alta ({dados['ec']:.1f} > {cfg.ec_max})")
+        if dados['ec'] < getattr(cfg, 'ec_min', 1.0): problemas.append(f"• EC baixa ({dados['ec']:.2f} < {cfg.ec_min})")
+        elif dados['ec'] > getattr(cfg, 'ec_max', 1.8): problemas.append(f"• EC alta ({dados['ec']:.2f} > {cfg.ec_max})")
         if dados['temperatura_ar'] < getattr(cfg, 'temperatura_ar_min', 18): problemas.append(f"• Ar frio ({dados['temperatura_ar']:.1f}°C)")
         elif dados['temperatura_ar'] > getattr(cfg, 'temperatura_ar_max', 26): problemas.append(f"• Ar quente ({dados['temperatura_ar']:.1f}°C)")
+        if dados['umidade_ar'] < getattr(cfg, 'umidade_ar_min', 50): problemas.append(f"• Umidade baixa ({dados['umidade_ar']:.0f}%)")
+        elif dados['umidade_ar'] > getattr(cfg, 'umidade_ar_max', 80): problemas.append(f"• Umidade alta ({dados['umidade_ar']:.0f}%)")
         if dados['temperatura_agua'] < getattr(cfg, 'temperatura_agua_min', 18): problemas.append(f"• Água fria ({dados['temperatura_agua']:.1f}°C)")
         elif dados['temperatura_agua'] > getattr(cfg, 'temperatura_agua_max', 26): problemas.append(f"• Água quente ({dados['temperatura_agua']:.1f}°C)")
-        if dados['nivel_agua'] < 20: problemas.append("• Reservatório baixo / Seco")
+        if dados['nivel_agua'] <= 20: problemas.append("• Reservatório baixo / Seco")
 
-        # Status real/espelhado do Exaustor (Relé 2)
+        # Status real/espelhado do Exaustor (Relé 4)
         fan_on = bool(dados.get("ventilacao_exaustor", False))
         if self.horta.modo_exaustor == 1:
             fan_status, fan_color = "ON (Manual)", "#10B981"
@@ -1855,7 +1974,7 @@ class JanelaPrincipal(ctk.CTk):
             fan_status, fan_color = "OFF (Auto)", "#94A3B8"
         self.label_dash_fan.configure(text=fan_status, text_color=fan_color)
 
-        # Status real/espelhado da Iluminação (Relé 1)
+        # Status real/espelhado da Iluminação (Relé 3)
         hora = dados.get('hora_atual', datetime.now().hour)
         luz_on = bool(dados.get("iluminacao", False))
         if self.horta.modo_luz == 1:
@@ -1867,7 +1986,7 @@ class JanelaPrincipal(ctk.CTk):
             cor_luz = "#F59E0B" if luz_on else "#94A3B8"
         self.label_dash_luz.configure(text=txt_luz, text_color=cor_luz)
 
-        # Status da Bomba de Aeração DWC (Relé 4)
+        # Status da Bomba de Aeração DWC (Relé 2)
         ar_on = bool(dados.get("bomba_ar", dados['nivel_agua'] > 10))
         if hasattr(self, "label_status_bomba_ar"):
             b_agua_on = bool(dados.get("bomba", False))
@@ -1877,10 +1996,45 @@ class JanelaPrincipal(ctk.CTk):
                 text_color="#10B981" if ar_on else "#EF4444"
             )
 
-        if len(problemas) == 0 and saude > 80:
-            self.label_saude_status_texto.configure(text="✅ Condições ideais para o desenvolvimento", text_color="#10B981")
+        if len(problemas) == 0 and saude >= 70:
+            self.label_saude_status_texto.configure(text=f"✅ {status_saude}: Condições ideais para o desenvolvimento", text_color="#10B981")
+        elif len(problemas) == 0:
+            self.label_saude_status_texto.configure(text=f"ℹ️ {status_saude}: Parâmetros estabilizados", text_color=cor_saude)
         else:
-            self.label_saude_status_texto.configure(text="⚠️️ Anomalias Detectadas:\n" + "\n".join(problemas), text_color="#EF4444")
+            self.label_saude_status_texto.configure(text=f"⚠️ {status_saude} — Anomalias:\n" + "\n".join(problemas), text_color=cor_saude)
+
+        # Atualiza card Diagnóstico de Hardware & Sensores (tela Configurações)
+        if hasattr(self, "lbl_diag_esp"):
+            esp_online = bool(self.modo_hardware_real and self.ser and self.ser.is_open)
+            self.lbl_diag_esp.configure(
+                text=f"Online ({self.ser.port})" if esp_online else ("Buscando USB..." if self.modo_hardware_real else "Simulador Local"),
+                text_color="#10B981" if esp_online else ("#38BDF8" if self.modo_hardware_real else "#F59E0B")
+            )
+            dht_ok = self.ultimo_valor_esp.get("dht_ok", True) if self.modo_hardware_real else True
+            ds18_ok = self.ultimo_valor_esp.get("ds18_ok", True) if self.modo_hardware_real else True
+            rtc_ok = self.ultimo_valor_esp.get("rtc_ok", None) if self.modo_hardware_real else None
+            sd_ok = self.ultimo_valor_esp.get("sd_ok", None) if self.modo_hardware_real else None
+
+            self.lbl_diag_dht.configure(
+                text="Online (GPIO 4)" if dht_ok else "OFFLINE (Verificar GPIO 4)",
+                text_color="#10B981" if dht_ok else "#EF4444"
+            )
+            self.lbl_diag_ds18.configure(
+                text="Online (GPIO 13)" if ds18_ok else "OFFLINE (Verificar GPIO 13)",
+                text_color="#10B981" if ds18_ok else "#EF4444"
+            )
+            self.lbl_diag_rtc.configure(
+                text="DS3231 OK (I2C)" if rtc_ok is True else ("Relógio Software" if rtc_ok is False else "Aguardando ESP32"),
+                text_color="#10B981" if rtc_ok is True else ("#F59E0B" if rtc_ok is False else "#94A3B8")
+            )
+            self.lbl_diag_sd.configure(
+                text="Gravando CSV (SPI)" if sd_ok is True else ("Não inserido" if sd_ok is False else "Aguardando ESP32"),
+                text_color="#10B981" if sd_ok is True else "#94A3B8"
+            )
+            b_agua_on = bool(dados.get("bomba", False))
+            self.lbl_diag_reles.configure(
+                text=f"Luz: {'ON' if luz_on else 'OFF'} | Exaustor: {'ON' if fan_on else 'OFF'} | Bomba Água: {'ON' if b_agua_on else 'OFF'} | Bomba Ar: {'ON' if ar_on else 'OFF'}"
+            )
 
         if "Temperatura do ar" in self.labels_metas:
             self.labels_metas["Temperatura do ar"].configure(text=f"Meta: {getattr(cfg, 'temperatura_ar_min', 18)} a {getattr(cfg, 'temperatura_ar_max', 26)} °C")

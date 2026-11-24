@@ -17,6 +17,7 @@ struct Planta {
     int minutoInicioLuz;
     int bombaOnMin;
     int bombaOffMin;
+    float volumeLitros;
 };
 
 struct Ambiente {
@@ -66,10 +67,13 @@ extern int modoBombaAgua;
 extern float offsetPH;
 extern float fatorEC;
 
-// Status de periféricos e sincronia
+// Status de periféricos, sensores e sincronia
 extern bool gemeoConectado;
 extern bool sdPronto;
 extern bool rtcPronto;
+extern bool dhtOnline;
+extern bool ds18Online;
+extern int ultimoDiaRTC;
 
 // Status da rede Wi-Fi e Web App embarcado
 extern bool wifiConectado;

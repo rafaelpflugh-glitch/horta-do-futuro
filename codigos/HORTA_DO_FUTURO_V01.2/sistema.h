@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
+#include <Preferences.h>
 #include "config.h"
 #include "dados.h"
 #include "cultivo.h"
@@ -14,6 +15,73 @@
 #include "estados.h"
 #include "memoria_sd.h"
 #include "display.h"
+
+Preferences prefsCfg;
+
+void salvarConfigNVS() {
+    prefsCfg.begin("horta_cfg", false);
+    prefsCfg.putBool("salvo", true);
+    prefsCfg.putString("cultura", cultivoAtual.nome);
+    prefsCfg.putString("fase", cultivoAtual.fase);
+    prefsCfg.putFloat("ph_min", cultivoAtual.phMin);
+    prefsCfg.putFloat("ph_max", cultivoAtual.phMax);
+    prefsCfg.putFloat("ec_min", cultivoAtual.ecMin);
+    prefsCfg.putFloat("ec_max", cultivoAtual.ecMax);
+    prefsCfg.putFloat("tar_min", cultivoAtual.temperaturaMin);
+    prefsCfg.putFloat("tar_max", cultivoAtual.temperaturaMax);
+    prefsCfg.putFloat("tag_min", cultivoAtual.temperaturaAguaMin);
+    prefsCfg.putFloat("tag_max", cultivoAtual.temperaturaAguaMax);
+    prefsCfg.putFloat("umi_min", cultivoAtual.umidadeMin);
+    prefsCfg.putFloat("umi_max", cultivoAtual.umidadeMax);
+    prefsCfg.putInt("h_luz", cultivoAtual.horasLuz);
+    prefsCfg.putInt("ini_h", cultivoAtual.horaInicioLuz);
+    prefsCfg.putInt("ini_m", cultivoAtual.minutoInicioLuz);
+    prefsCfg.putInt("b_on", cultivoAtual.bombaOnMin);
+    prefsCfg.putInt("b_off", cultivoAtual.bombaOffMin);
+    prefsCfg.putFloat("vol_l", cultivoAtual.volumeLitros);
+    prefsCfg.putInt("m_luz", modoLuz);
+    prefsCfg.putInt("m_fan", modoExaustor);
+    prefsCfg.putInt("m_bom", modoBombaAgua);
+    prefsCfg.putFloat("off_ph", offsetPH);
+    prefsCfg.putFloat("fat_ec", fatorEC);
+    prefsCfg.putInt("dia_c", diaCultivo);
+    prefsCfg.end();
+}
+
+void carregarConfigNVS() {
+    prefsCfg.begin("horta_cfg", true);
+    if (!prefsCfg.getBool("salvo", false)) {
+        prefsCfg.end();
+        return;
+    }
+    cultivoAtual.nome = prefsCfg.getString("cultura", cultivoAtual.nome);
+    cultivoAtual.fase = prefsCfg.getString("fase", cultivoAtual.fase);
+    cultivoAtual.phMin = prefsCfg.getFloat("ph_min", cultivoAtual.phMin);
+    cultivoAtual.phMax = prefsCfg.getFloat("ph_max", cultivoAtual.phMax);
+    cultivoAtual.ecMin = prefsCfg.getFloat("ec_min", cultivoAtual.ecMin);
+    cultivoAtual.ecMax = prefsCfg.getFloat("ec_max", cultivoAtual.ecMax);
+    cultivoAtual.temperaturaMin = prefsCfg.getFloat("tar_min", cultivoAtual.temperaturaMin);
+    cultivoAtual.temperaturaMax = prefsCfg.getFloat("tar_max", cultivoAtual.temperaturaMax);
+    cultivoAtual.temperaturaAguaMin = prefsCfg.getFloat("tag_min", cultivoAtual.temperaturaAguaMin);
+    cultivoAtual.temperaturaAguaMax = prefsCfg.getFloat("tag_max", cultivoAtual.temperaturaAguaMax);
+    cultivoAtual.umidadeMin = prefsCfg.getFloat("umi_min", cultivoAtual.umidadeMin);
+    cultivoAtual.umidadeMax = prefsCfg.getFloat("umi_max", cultivoAtual.umidadeMax);
+    cultivoAtual.horasLuz = (int)prefsCfg.getInt("h_luz", cultivoAtual.horasLuz);
+    cultivoAtual.horaInicioLuz = (int)prefsCfg.getInt("ini_h", cultivoAtual.horaInicioLuz);
+    cultivoAtual.minutoInicioLuz = (int)prefsCfg.getInt("ini_m", cultivoAtual.minutoInicioLuz);
+    cultivoAtual.bombaOnMin = (int)prefsCfg.getInt("b_on", cultivoAtual.bombaOnMin);
+    cultivoAtual.bombaOffMin = (int)prefsCfg.getInt("b_off", cultivoAtual.bombaOffMin);
+    cultivoAtual.volumeLitros = prefsCfg.getFloat("vol_l", cultivoAtual.volumeLitros);
+    modoLuz = constrain((int)prefsCfg.getInt("m_luz", 0), 0, 2);
+    modoExaustor = constrain((int)prefsCfg.getInt("m_fan", 0), 0, 2);
+    modoBombaAgua = constrain((int)prefsCfg.getInt("m_bom", 0), 0, 2);
+    offsetPH = constrain(prefsCfg.getFloat("off_ph", 0.0f), -5.0f, 5.0f);
+    fatorEC = constrain(prefsCfg.getFloat("fat_ec", 1.0f), 0.1f, 5.0f);
+    int diaSalvo = (int)prefsCfg.getInt("dia_c", 0);
+    diaCultivo = (diaSalvo < 0) ? 0 : diaSalvo;
+    prefsCfg.end();
+    Serial.println("Configuracoes e calibracao restauradas da memoria NVS.");
+}
 
 //=================================================
 // GERAÇÃO UNIFICADA DE TELEMETRIA JSON
@@ -73,10 +141,13 @@ String gerarTelemetriaJSON() {
     doc["inicio_minuto"] = cultivoAtual.minutoInicioLuz;
     doc["bomba_on"] = cultivoAtual.bombaOnMin;
     doc["bomba_off"] = cultivoAtual.bombaOffMin;
+    doc["volume_litros"] = round(cultivoAtual.volumeLitros * 10.0) / 10.0;
 
-    // Diagnóstico de periféricos e rede
+    // Diagnóstico de periféricos, sensores e rede
     doc["rtc_ok"] = rtcPronto;
     doc["sd_ok"] = sdPronto;
+    doc["dht_ok"] = dhtOnline;
+    doc["ds18_ok"] = ds18Online;
     doc["gemeo_ok"] = gemeoConectado;
     doc["wifi_ok"] = wifiConectado;
     doc["wifi_ap"] = wifiModoAP;
@@ -181,10 +252,12 @@ bool processarComandoJSON(const String& payload, bool viaSerial = true) {
         if (!doc["inicio_minuto"].isNull()) cultivoAtual.minutoInicioLuz = constrain(doc["inicio_minuto"].as<int>(), 0, 59);
         if (!doc["bomba_on"].isNull()) cultivoAtual.bombaOnMin = max(1, doc["bomba_on"].as<int>());
         if (!doc["bomba_off"].isNull()) cultivoAtual.bombaOffMin = max(0, doc["bomba_off"].as<int>());
+        if (!doc["volume_litros"].isNull()) cultivoAtual.volumeLitros = constrain(doc["volume_litros"].as<float>(), 0.5f, 500.0f);
 
         configurarFotoperiodo();
         atualizarDiagnostico();
         atualizarAutomacao();
+        salvarConfigNVS();
         atualizarValoresDisplay();
         enviarTelemetriaJSON();
         return true;
@@ -195,6 +268,7 @@ bool processarComandoJSON(const String& payload, bool viaSerial = true) {
             configurarFotoperiodo();
             atualizarDiagnostico();
             atualizarAutomacao();
+            salvarConfigNVS();
             atualizarValoresDisplay();
             enviarTelemetriaJSON();
             return true;
@@ -208,6 +282,7 @@ bool processarComandoJSON(const String& payload, bool viaSerial = true) {
         lerPH();
         lerEC();
         atualizarDiagnostico();
+        salvarConfigNVS();
         atualizarValoresDisplay();
         enviarTelemetriaJSON();
         return true;
@@ -218,6 +293,7 @@ bool processarComandoJSON(const String& payload, bool viaSerial = true) {
         if (!doc["modo_bomba_agua"].isNull()) modoBombaAgua = constrain(doc["modo_bomba_agua"].as<int>(), 0, 2);
 
         atualizarAutomacao();
+        salvarConfigNVS();
         atualizarValoresDisplay();
         enviarTelemetriaJSON();
         return true;
@@ -250,6 +326,7 @@ void receberComandosJSON() {
 
 void iniciarSistema() {
     iniciarCultivo();
+    carregarConfigNVS();
     iniciarRTC();
     configurarFotoperiodo();
     iniciarSensores();
@@ -264,7 +341,9 @@ void iniciarSistema() {
 }
 
 void executarCiclo() {
+    int diaAntes = diaCultivo;
     atualizarRTC();
+    if (diaCultivo != diaAntes) salvarConfigNVS();
     atualizarSensores();
     atualizarDiagnostico();
     atualizarAutomacao();

@@ -1,450 +1,77 @@
-# HORTA DO FUTURO
+# HORTA DO FUTURO — Especificação Técnica (V2.0)
 
-## Um Computador de Plantas para Cultivo Hidropônico Inteligente
+## Um Computador de Plantas para Cultivo Hidropônico DWC Inteligente
 
-### Sistema de Monitoramento Agrícola Inteligente para Ambientes Controlados Aplicado à Agricultura Urbana e Pequenos Produtores
-
-
----
-
-# 1. IDENTIFICAÇÃO DO PROJETO
-
-
-## Nome do Projeto
-
-HORTA DO FUTURO
-
-
-## Categoria
-
-Sistema embarcado de monitoramento e automação agrícola.
-
-
-## Área de aplicação
-
-- Agricultura urbana;
-- Hidroponia;
-- Ambientes controlados;
-- Pequenos produtores;
-- Educação tecnológica.
-
-
-## Plataforma
-
-Microcontrolador:
-
-ESP32
-
+### Sistema de Monitoramento, Diagnóstico e Automação Agrícola com Gêmeo Digital e Web App Embarcado
 
 ---
 
-# 2. DESCRIÇÃO DO PROJETO
+## 1. IDENTIFICAÇÃO DO PROJETO
 
-
-A Horta do Futuro consiste no desenvolvimento de um sistema inteligente de monitoramento agrícola aplicado ao cultivo hidropônico em ambientes controlados.
-
-O projeto propõe a criação de um "computador de plantas", capaz de coletar informações do ambiente e da solução nutritiva, interpretar esses dados e auxiliar o usuário na tomada de decisões relacionadas ao cultivo.
-
-
-O sistema integra sensores, processamento embarcado, interface de usuário e automação, formando uma plataforma tecnológica capaz de acompanhar o desenvolvimento das plantas e fornecer informações sobre a saúde do cultivo.
-
-
-A proposta busca aproximar tecnologias utilizadas na agricultura inteligente de pequenos produtores e ambientes urbanos, permitindo que pessoas com espaço reduzido possam produzir alimentos de forma mais controlada, sustentável e acessível.
-
+- **Nome do Projeto:** HORTA DO FUTURO
+- **Versão:** V2.0 (Firmware ESP32 + Display TFT 2.8" Touch + Web App/PWA Wi-Fi + Gêmeo Digital Desktop Python)
+- **Categoria:** Sistema embarcado de monitoramento, diagnóstico biológico e automação agrícola (Técnico em Eletrônica)
+- **Método Hidropônico:** DWC (*Deep Water Culture* — Cultivo em Água Profunda com aeração contínua)
+- **Plataforma Principal:** ESP32 DevKit V1 (38 pinos, ESP32-WROOM-32, dual-core 240 MHz, Wi-Fi 2.4 GHz)
 
 ---
 
-# 3. PROBLEMA
+## 2. DESCRIÇÃO DO PROJETO
 
+A **Horta do Futuro** é um "computador de plantas" embarcado aplicado ao cultivo hidropônico em ambientes controlados. Além de automatizar os equipamentos críticos (iluminação, exaustão, oxigenação e circulação), o sistema interpreta continuamente as variáveis ambientais e químicas da solução nutritiva, calcula um **Índice de Saúde Biológica (0–100%)** unificado e orienta o usuário na correção de nutrientes (pH e EC) com base no volume real configurado do reservatório.
 
-A produção de alimentos em ambientes urbanos enfrenta limitações como:
+O grande diferencial da versão V2.0 é a **sincronização bidirecional em três interfaces equivalentes**:
 
-- falta de espaço;
-- dificuldade de controle das condições de cultivo;
-- ausência de conhecimento técnico;
-- desperdício de água e nutrientes.
-
-
-Sistemas agrícolas inteligentes normalmente possuem custo elevado e são direcionados para grandes produtores.
-
-
-A Horta do Futuro busca explorar uma alternativa de menor escala, utilizando tecnologia embarcada acessível para auxiliar pequenos cultivos.
-
+1. **Interface Local (ESP32 + Display TFT 2.8" Touchscreen ST7789 / XPT2046):** monitoramento e controle autônomo direto no equipamento, sem depender de computador ou internet.
+2. **Interface Mobile / Web App (PWA embarcado no ESP32 via Wi-Fi):** acessível no navegador do celular ou PC em `http://horta.local` (rede local) ou `http://192.168.4.1` (Modo Access Point reserva `HortaDoFuturo`), com alertas sonoros e por vibração no telefone, gráficos ao vivo e cadastro/exclusão de culturas.
+3. **Gêmeo Digital Desktop (Python + CustomTkinter):** simulador físico-biológico e painel supervisório via USB Serial (115200 bps), permitindo testar cenários de estresse, comparar telemetria real vs. modelo virtual e exportar relatórios CSV.
 
 ---
 
-# 4. OBJETIVO GERAL
+## 3. OBJETIVOS ESPECÍFICOS
 
-
-Desenvolver um sistema embarcado inteligente capaz de monitorar e auxiliar o cultivo hidropônico em ambientes controlados, funcionando como um computador de plantas.
-
-
----
-
-# 5. OBJETIVOS ESPECÍFICOS
-
-
-O sistema deverá:
-
-
-- Monitorar temperatura e umidade do ambiente;
-
-- Monitorar temperatura da solução nutritiva;
-
-- Monitorar nível do reservatório;
-
-- Monitorar parâmetros químicos da solução;
-
-- Apresentar informações ao usuário;
-
-- Calcular um índice de saúde do cultivo;
-
-- Gerar diagnósticos básicos;
-
-- Automatizar equipamentos auxiliares;
-
-- Registrar informações do cultivo.
-
+- Monitorar temperatura e umidade do ar (DHT22);
+- Monitorar temperatura da solução nutritiva (DS18B20 à prova d'água);
+- Monitorar pH e condutividade elétrica EC/TDS da solução nutritiva;
+- Monitorar nível de água do reservatório por boia magnética com filtro anti-marola (debounce de 3 leituras);
+- Detectar falhas de sensores desconectados (DHT22 e DS18B20 offline após 3 falhas consecutivas);
+- Automatizar 4 relés optoacoplados (Low-Trigger com inicialização *safe-boot*):
+  - **Iluminação Grow LED** (fotoperíodo via RTC DS3231 + fallback em software);
+  - **Exaustor / Ventilação** (acionamento por temperatura ou umidade máxima com histerese real de `-2,0 °C` e `-5,0 %`);
+  - **Bomba de Ar / Oxigenador DWC** (contínua 24h com corte de segurança em nível crítico);
+  - **Bomba Submersa de Circulação** (ciclo configurável ON/OFF + proteção contra funcionamento a seco);
+- Persistir toda a configuração, receita ativa, volume do reservatório, modos de atuadores, dia de cultivo e calibração de pH/EC na **memória não-volátil NVS** do ESP32 (resistente a quedas de energia);
+- Registrar logs periódicos em **Cartão MicroSD (CSV)** com data e hora reais;
+- Permitir cadastro completo de novas culturas (com todos os limites ideais + fotoperíodo + volume do reservatório) e exclusão de culturas/receitas personalizadas;
+- Calcular automaticamente dosagens de fertilizante A+B (gramas) e corretores pH Up/Down (mL) proporcionais ao **volume configurável do reservatório (0,5 L a 500 L)**.
 
 ---
 
-# 6. CONCEITO DO COMPUTADOR DE PLANTAS
+## 4. ESPECIFICAÇÕES TÉCNICAS RESUMIDAS
 
-
-A Horta do Futuro não tem como objetivo apenas ligar e desligar equipamentos.
-
-O sistema busca transformar dados em informação.
-
-
-Fluxo:
-
-
-Sensores
-
-↓
-
-Aquisição de dados
-
-↓
-
-Processamento
-
-↓
-
-Interpretação
-
-↓
-
-Índice de saúde
-
-↓
-
-Diagnóstico
-
-↓
-
-Ação
-
-
-Dessa forma, o sistema atua como um supervisor do ambiente de cultivo.
-
+| Subsist. | Componente / Tecnologia | Especificação |
+|---|---|---|
+| Microcontrolador | ESP32 DevKit V1 (38 pinos) | 3,3 V lógico, Wi-Fi 802.11 b/g/n, ADC 12 bits, I2C, SPI, OneWire, NVS |
+| Display Local | TFT LCD 2.8" SPI `TPM408-2.8` | Driver `ST7789`, 320×240 paisagem, Touch resistivo `XPT2046`, slot MicroSD integrado |
+| Clima (Ar) | DHT22 (AM2302) | Temperatura (-40 a 80 °C, ±0,5 °C) e Umidade (0–100%, ±2%) |
+| Temp. Água | DS18B20 Inox Impermeável | OneWire, pull-up externo 4,7 kΩ, precisão ±0,5 °C |
+| Nível Água | Chave Boia Magnética Vertical | Contato seco NF/NA com `INPUT_PULLUP` + debounce de 3 ciclos |
+| pH | Sonda BNC + Módulo Condicionador | Faixa 0–14 pH, saída condicionada para 0–3,3 V (divisor resistivo), calibração por offset |
+| EC / TDS | Módulo Sensor EC/TDS Analógico | Condutividade elétrica em mS/cm com compensação de temperatura (DS18B20) e fator de calibração |
+| Relógio Real | RTC DS3231 (I2C) | Bateria CR2032, incremento automático de `diaCultivo` à meia-noite + fallback software |
+| Potência | Módulo Relé 4 Canais Optoacoplado | 5 V, Low-Trigger (ativo em `LOW`), isolamento ótico + fonte 5 V dedicada ≥ 2 A |
+| Armazenamento | NVS interna + MicroSD SPI | NVS para receitas/calibração/Wi-Fi; MicroSD (`/telemetria.csv`) para série histórica |
+| Comunicação | HTTP/JSON (Wi-Fi) + JSON Serial (USB) | Protocolo unificado em `sistema.h` (porta 80 HTTP / 115200 bps Serial) |
 
 ---
 
-# 7. ARQUITETURA DO SISTEMA
-
-
-## Entrada
-
-
-Sensores:
-
-
-### Ambiente
-
-- DHT22
-  - Temperatura do ar;
-  - Umidade relativa.
-
-
-### Água
-
-- DS18B20 impermeável
-  - Temperatura da solução nutritiva.
-
-
-### Reservatório
-
-- Sensor de nível sem contato XKC-Y25
-
-
-### Solução nutritiva
-
-- Sensor de pH;
-- Sensor EC/TDS.
-
-
----
-
-
-## Processamento
-
-
-Microcontrolador:
-
-
-ESP32 DevKit V1
-
-
-Responsável por:
-
-- leitura dos sensores;
-- processamento dos dados;
-- gerenciamento dos modos de cultivo;
-- comunicação com periféricos.
-
-
----
-
-
-## Saídas
-
-
-Atuadores:
-
-
-- Iluminação;
-- Ventilação;
-- Bombas;
-- Alarmes futuros.
-
-
----
-
-
-## Interface
-
-
-Display:
-
-OLED SSD1306 128x64 I2C
-
-
-Informações exibidas:
-
-- temperatura;
-- umidade;
-- pH;
-- EC;
-- nível;
-- saúde do cultivo;
-- mensagens de diagnóstico.
-
-
----
-
-# 8. PERFIS DE CULTIVO
-
-
-O sistema será desenvolvido considerando perfis configuráveis.
-
-
-Perfis iniciais:
-
-
-## Alface
-
-Parâmetros:
-
-Temperatura:
-18°C - 26°C
-
-pH:
-5,5 - 6,5
-
-Fotoperíodo:
-aproximadamente 16 horas
-
-
----
-
-## Manjericão
-
-Parâmetros:
-
-Temperatura:
-20°C - 30°C
-
-pH:
-5,5 - 6,8
-
-Fotoperíodo:
-aproximadamente 14 horas
-
-
----
-
-# 9. ÍNDICE DE SAÚDE DO CULTIVO
-
-
-O sistema possuirá um índice numérico para representar a condição geral da planta.
-
-
-Exemplo:
-
-
-Saúde:
-
-90%
-
-
-Baseado em:
-
-- temperatura;
-- umidade;
-- pH;
-- EC;
-- nível de água.
-
-
-O objetivo é transformar informações técnicas em uma resposta simples para o usuário.
-
-
----
-
-# 10. AUTOMAÇÃO
-
-
-A primeira versão permitirá controle de:
-
-
-- iluminação;
-- ventilação;
-- bombeamento.
-
-
-A automação será baseada nos dados coletados.
-
-
-Exemplo:
-
-
-Temperatura elevada:
-
-↓
-
-acionamento da ventilação.
-
-
-Nível baixo:
-
-↓
-
-alerta ao usuário.
-
-
----
-
-# 11. ARMAZENAMENTO DE DADOS
-
-
-Expansão prevista:
-
-
-RTC DS3231:
-
-Controle de horário.
-
-
-Cartão SD:
-
-Registro histórico do cultivo.
-
-
-Possíveis dados:
-
-
-- temperatura;
-- pH;
-- EC;
-- eventos;
-- histórico de saúde.
-
-
----
-
-# 12. LIMITAÇÕES DA VERSÃO INICIAL
-
-
-A primeira versão não possuirá:
-
-
-- inteligência artificial avançada;
-- aplicativo móvel;
-- visão computacional;
-- múltiplas estufas;
-- integração em nuvem.
-
-
-Essas funcionalidades serão consideradas expansões futuras.
-
-
----
-
-# 13. EXPANSÕES FUTURAS
-
-
-Possíveis evoluções:
-
-
-## Aplicativo móvel
-
-Interface para acompanhamento remoto.
-
-
-## Inteligência Artificial
-
-Assistente especializado em cultivo hidropônico.
-
-
-## Visão computacional
-
-Análise visual das plantas.
-
-
-## Escala agrícola
-
-Possibilidade de aplicação em:
-
-- pequenas propriedades;
-- estufas comerciais;
-- múltiplos módulos de cultivo.
-
-
----
-
-# 14. JUSTIFICATIVA SOCIAL
-
-
-A Horta do Futuro parte da ideia de democratizar o acesso à tecnologia agrícola.
-
-A proposta é aproximar pessoas do processo de produção de alimentos, permitindo que ambientes urbanos também possam participar de modelos sustentáveis de cultivo.
-
-
-Mesmo sendo um protótipo de pequena escala, o projeto representa uma visão futura de produção descentralizada, onde tecnologia e natureza trabalham juntas.
-
-
----
-
-# 15. RESULTADO ESPERADO
-
-
-Ao final do projeto espera-se obter um protótipo funcional de uma estufa hidropônica inteligente, capaz de monitorar condições ambientais, interpretar dados e auxiliar o usuário no desenvolvimento das plantas.
-
-
-A Horta do Futuro representa a união entre eletrônica, programação, agricultura e sustentabilidade, utilizando tecnologia acessível para criar uma nova forma de interação entre pessoas e produção de alimentos.
-
-
----
-
-# FIM DA ESPECIFICAÇÃO TÉCNICA V1.0
+## 5. CULTURAS PADRÃO DE FÁBRICA (UNIFICADAS NAS 3 INTERFACES)
+
+| Cultura | pH Ideal | EC Ideal (mS/cm) | Temp. Ar (°C) | Temp. Água (°C) | Umidade (%) | Fotoperíodo |
+|---|---|---|---|---|---|---|
+| **ALFACE** | 5,5 – 6,5 | 1,0 – 1,8 | 18,0 – 26,0 | 18,0 – 26,0 | 50 – 80 | 16 h/dia |
+| **MANJERICÃO** | 5,5 – 6,8 | 1,0 – 2,0 | 20,0 – 30,0 | 18,0 – 26,0 | 50 – 75 | 14 h/dia |
+| **RÚCULA** | 6,0 – 7,0 | 1,2 – 1,8 | 16,0 – 24,0 | 16,0 – 24,0 | 50 – 75 | 16 h/dia |
+| **MORANGO** | 5,5 – 6,2 | 1,4 – 2,2 | 16,0 – 25,0 | 16,0 – 22,0 | 60 – 75 | 14 h/dia |
+
+> **Extensibilidade:** No Web App e no Gêmeo Digital Python o usuário pode cadastrar ilimitadas culturas personalizadas informando todos os 10 limites biológicos (mín/máx de pH, EC, Temp. Ar, Temp. Água e Umidade), fotoperíodo e volume do reservatório, além de excluí-las quando desejar. Ao clicar em **SINCRONIZAR**, a receita completa é gravada imediatamente na memória NVS do ESP32.

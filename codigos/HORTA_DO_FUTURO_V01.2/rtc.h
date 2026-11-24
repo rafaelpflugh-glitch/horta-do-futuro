@@ -45,6 +45,13 @@ void atualizarRTC() {
         diaAtual = agora.day();
         mesAtual = agora.month();
         anoAtual = agora.year();
+
+        if (ultimoDiaRTC == -1) {
+            ultimoDiaRTC = diaAtual;
+        } else if (diaAtual != ultimoDiaRTC) {
+            ultimoDiaRTC = diaAtual;
+            diaCultivo++;
+        }
     } else {
         // Fallback: Relógio em software via millis() caso o DS3231 esteja desconectado
         unsigned long agoraMs = millis();
