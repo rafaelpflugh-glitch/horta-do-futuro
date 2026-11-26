@@ -30,18 +30,17 @@
 
 ---
 
-## 3. ATUADORES, POTÊNCIA E ACESSÓRIOS DWC
+## 3. ATUADORES, POTÊNCIA E HIDRÁULICA (BOMBA SUBMERSA COM CASCATA)
 
 | Item | Quant. | Especificação | Status / Obs. |
 |---|---|---|---|
-| **Módulo Relé 4 Canais Optoacoplado** | 1 | Bobina 5 V, acionamento **Low-Trigger**, contatos 10 A / 250 VCA | Obrigatório |
-| **Painel / Lâmpada LED Grow Full Spectrum** | 1 | Potência conforme área do cultivo (ex.: 20 W a 65 W) | Obrigatório |
-| **Exaustor / Cooler de Ventilação** | 1 | Fan 12 V (com fonte 12 V) ou microventilador AC 127/220 V | Obrigatório (canal Relé 4) |
-| **Compressor / Bomba de Ar de Aquário** | 1 | Vazão recomendada ≥ 1,5 a 3,0 L/min para reservatório de 10–20 L | **Obrigatório em DWC** |
-| **Válvula de Retenção (Anti-Retorno)** | 1 | Válvula *check-valve* para mangueira 4 mm — **impede retorno de água por sifão para a bomba de ar em falta de energia** | **Crítico (segurança)** |
-| **Mangueira de Silicone (4 mm)** | 2 m | Conexão entre bomba de ar, válvula de retenção e pedra porosa | Obrigatório |
-| **Pedra Porosa / Difusor de Ar** | 1–2 | Difusor cilíndrico ou disco (microbolhas de oxigênio) | Obrigatório |
-| **Bomba Submersa de Circulação** | 1 | Mini bomba submersa 5 V / 12 V ou AC (opcional em DWC puro se a pedra porosa já homogenizar a solução; recomendada para tanques > 20 L ou sistema híbrido RDWC) | Opcional / Recomendado |
+| **Módulo Relé 4 Canais Optoacoplado** | 1 | Bobina 5 V, acionamento **Low-Trigger**, contatos 10 A / 250 VCA (3 canais ativos + 1 canal reserva/expansão) | Obrigatório |
+| **Bomba Submersa de Circulação (127 VCA)** | 1 | Bomba submersa **127 VCA / 60 Hz** com mangueira de retorno em queda d'água (5–10 cm acima da lâmina d'água) para homogeneizar nutrientes e **oxigenar a solução por efeito cascata** | **Obrigatório (Relé 1)** |
+| **Mangueira Flexível para Retorno** | 1 m | Compatível com o bocal da bomba submersa (para criar o retorno em cascata sobre o reservatório) | Obrigatório |
+| **Lâmpada / Painel LED Grow (127 VCA)** | 1 | Iluminação Full Spectrum **127 VCA / 60 Hz** | Obrigatório (Relé 3) |
+| **Fans / Exaustor Climático (12 VCC)** | 1–2 | Ventiladores **12 VCC** alimentados por fonte 12 VCC dedicada via contato isolado do Relé 4 | Obrigatório (Relé 4) |
+
+> **Nota de Projeto (Dispensa de Compressor de Ar):** Nesta versão de bancada, a oxigenação da solução nutritiva é realizada exclusivamente pela **recirculação em cascata (queda d'água)** promovida pela bomba submersa — eliminando o ruído, o custo extra e o risco de retorno de água por sifão típicos de compressores externos. O **Relé 2 (GPIO 16)** permanece disponível como canal auxiliar de expansão (ex.: bomba dosadora ou aerador auxiliar futuro).
 
 ---
 

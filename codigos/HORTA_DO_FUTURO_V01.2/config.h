@@ -43,10 +43,11 @@
 #define TOUCH_INVERTER_Y false
 
 // 4. ATUADORES (Módulo Relé Optoacoplado - Low Trigger)
-#define RELE_BOMBA_AGUA 14  // Bomba Submersa (Timer de Circulação)
-#define RELE_BOMBA_AR   16  // Oxigenador de Aquário (Contínuo)
-#define RELE_LUZ        17  // Painel LED Grow
-#define RELE_VENTILADOR 27  // Exaustor / Fan
+#define RELE_BOMBA_AGUA 14  // Relé 1: Bomba Submersa (Circulação + Oxigenação em Cascata)
+#define RELE_AUXILIAR   16  // Relé 2: Canal Auxiliar / Reserva (Expansão Futura)
+#define RELE_BOMBA_AR   RELE_AUXILIAR
+#define RELE_LUZ        17  // Relé 3: Painel LED Grow
+#define RELE_VENTILADOR 27  // Relé 4: Exaustor / Fan
 
 // 5. PARÂMETROS PADRÃO (Para Inicialização)
 #define PH_MIN_PADRAO           5.5
@@ -61,7 +62,7 @@
 #define UMIDADE_MAX_PADRAO      80.0
 #define HORAS_LUZ_PADRAO        16
 #define BOMBA_ON_MIN_PADRAO     15
-#define BOMBA_OFF_MIN_PADRAO    45
+#define BOMBA_OFF_MIN_PADRAO    15
 
 // 6. CONTROLE DO SISTEMA
 #define INTERVALO_CICLO         2000UL // Roda o diagnóstico e telemetria a cada 2 segundos

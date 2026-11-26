@@ -287,7 +287,7 @@ void desenharConteudoDWC(bool completo = false) {
     tft.drawString(String(solucao.temperaturaAgua, 1) + "C", 121, 85, 2);
     tft.setTextColor(COR_SUBTEXTO, COR_CARD);
     tft.drawString("Meta: " + String(cultivoAtual.temperaturaAguaMin, 0) + "-" + String(cultivoAtual.temperaturaAguaMax, 0) + "C", 121, 130, 1);
-    tft.drawString(atuadores.aeracao ? "Ar: ON" : "Ar: OFF", 121, 155, 1);
+    tft.drawString(atuadores.bombaAgua ? "Cascata:ON" : "Cascata:OFF", 121, 155, 1);
 
     tft.setTextPadding(84);
     uint16_t corPH = (alertas.phBaixo || alertas.phAlto) ? COR_ALERTA : COR_VERDE;
@@ -314,9 +314,9 @@ void renderizarDWC() {
 void desenharConteudoControle(bool completo = false) {
     tft.setTextPadding(260);
     tft.setTextColor(COR_SUBTEXTO, COR_BG);
-    tft.drawString("ILUMINACAO LED (REL 1): " + String(atuadores.luz ? "[ON]" : "[OFF]"), 12, 35, 1);
-    tft.drawString("EXAUSTOR CLIMA (REL 2): " + String(atuadores.ventilador ? "[ON]" : "[OFF]"), 12, 88, 1);
-    tft.drawString("BOMBA AGUA DWC (REL 3): " + String(atuadores.bombaAgua ? "[ON]" : "[OFF]"), 12, 141, 1);
+    tft.drawString("ILUMINACAO LED (REL 3): " + String(atuadores.luz ? "[ON]" : "[OFF]"), 12, 35, 1);
+    tft.drawString("EXAUSTOR CLIMA (REL 4): " + String(atuadores.ventilador ? "[ON]" : "[OFF]"), 12, 88, 1);
+    tft.drawString("BOMBA SUBMERSA (REL 1): " + String(atuadores.bombaAgua ? "[ON]" : "[OFF]"), 12, 141, 1);
     tft.setTextPadding(0);
 
     if (completo || cacheModoLuz != modoLuz) {
@@ -400,8 +400,8 @@ void desenharConteudoSistema(bool completo = false) {
     tft.drawString(rtcPronto ? "> RTC: DS3231 OK" : "> RTC: Soft Timer", 175, 130, 1);
     tft.setTextColor(sdPronto ? COR_VERDE : COR_SUBTEXTO, COR_CARD);
     tft.drawString(sdPronto ? "> SD: Gravando" : "> SD: Nao Inser.", 175, 152, 1);
-    tft.setTextColor(atuadores.aeracao ? COR_VERDE : COR_ALERTA, COR_CARD);
-    tft.drawString(atuadores.aeracao ? "> Ar DWC: Ativo" : "> Ar DWC: Parado", 175, 174, 1);
+    tft.setTextColor(atuadores.bombaAgua ? COR_VERDE : COR_AVISO, COR_CARD);
+    tft.drawString(atuadores.bombaAgua ? "> Bomba: Cascata" : "> Bomba: Pausa", 175, 174, 1);
     tft.setTextPadding(0);
 }
 
@@ -637,19 +637,8 @@ void atualizarDisplay() {
             return;
         }
 
-        // 4. Toque no Card de Cultura na Tela HOME (Alterna Alface <-> Manjericão)
-        if (telaAtual == HOME) {
-            if (x > 12 && x < 157 && y > 38 && y < 75) {
-                alternarCultivoPadrao();
-                atualizarDiagnostico();
-                atualizarAutomacao();
-                salvarConfigNVS();
-                desenharConteudoHome();
-                enviarTelemetriaJSON();
-                delay(250);
-                return;
-            }
-        }
+        // 4. Tela HOME é somente monitoramento (evita troca acidental de fase/cultura por toque)
+        //    Cadastro e troca de cultura/fase são feitos pelo Web App Mobile ou Gêmeo Digital PC.
 
         // 5. Zoom na Tela Clima
         if (telaAtual == CLIMA) {

@@ -17,8 +17,8 @@ A arquitetura da **Horta do Futuro V2.0** é centrada no **ESP32 DevKit V1** com
                        v                                     |
         +------------------------------+      +------------------------------+
         |     CAMADA DE SENSORES       |      |     CAMADA DE ATUADORES      |
-        | DHT22 | DS18B20 | Boia | pH  |      | Luz | Exaustor | Água | Ar   |
-        | EC/TDS | RTC DS3231          |      | (Safe-Boot + Histerese)      |
+        | DHT22 | DS18B20 | Boia | pH  |      | Bomba Cascata | Luz | Fan    |
+        | EC/TDS | RTC DS3231          |      | + Relé 2 Reserva (Safe-Boot) |
         +------------------------------+      +------------------------------+
                        |                                     ^
                        v                                     |

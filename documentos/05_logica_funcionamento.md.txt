@@ -74,14 +74,13 @@ Em `iniciarAutomacao()`, os quatro pinos de relé recebem `digitalWrite(pino, HI
   - A banda morta de `-2 °C / -5%` evita chaveamento repetitivo (*chattering*) que desgasta os contatos do relé.
 - **Modo `ON` (1) / `OFF` (2):** acionamento manual forçado.
 
-### Relé 2 — Bomba de Ar / Oxigenador DWC (`GPIO 16`)
-- Permanece **ligada continuamente (24h)** para manter oxigênio dissolvido elevado nas raízes submersas;
-- Desliga automaticamente em condição de **nível crítico de água** (proteção do sistema).
-
-### Relé 1 — Bomba Submersa de Circulação (`GPIO 14`)
-- **Proteção Prioritária:** se o sensor de boia indicar nível crítico (após debounce), a bomba é **desligada imediatamente** (mesmo em modo Manual ON), evitando queima por trabalho a seco;
-- **Modo `AUTO` (0):** opera em ciclo temporizado configurável (`bombaOnMin` minutos ligada / `bombaOffMin` minutos em pausa);
+### Relé 1 — Bomba Submersa de Circulação e Oxigenação em Cascata (`GPIO 14`)
+- **Proteção Prioritária (corte anti-seco):** se a boia magnética indicar nível crítico (após debounce de 3 leituras), a bomba é **desligada imediatamente** (mesmo em modo Manual ON), impedindo queima por funcionamento a seco;
+- **Modo `AUTO` (0):** opera em ciclo temporizado configurável (padrão **15 min ligada / 15 min em pausa** para oxigenar a água por queda/cascata e homogeneizar os nutrientes; definir `PAUSA = 0` mantém operação contínua 24h);
 - **Modo `ON` (1) / `OFF` (2):** acionamento manual (sempre subordinado à proteção de nível).
+
+### Relé 2 — Canal Auxiliar / Reserva (`GPIO 16`)
+- Mantido desligado em nível lógico seguro (`HIGH`) pelo firmware, preservando um canal isolado pronto para expansão futura (ex.: bomba dosadora ou aerador auxiliar).
 
 ---
 

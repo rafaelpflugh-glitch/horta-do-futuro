@@ -478,7 +478,7 @@ canvas.plot{width:100%;max-width:100%;height:210px;display:block;background:var(
           <div class="ctk-card">
             <div class="sec-label blue" style="margin-bottom:6px">CONTROLE DE ATUADORES &amp; RELÉS (ESPELHADO ESP32 / TFT)</div>
             <div class="act-row">
-              <span class="act-label">☀️ Painel LED Grow (Relé 1):</span>
+              <span class="act-label">☀️ Painel LED Grow (Relé 3):</span>
               <div class="seg-group">
                 <button id="seg-luz-0" class="seg-btn active" onclick="setModoAtuador('modo_luz',0)">AUTO</button>
                 <button id="seg-luz-1" class="seg-btn" onclick="setModoAtuador('modo_luz',1)">ON</button>
@@ -486,7 +486,7 @@ canvas.plot{width:100%;max-width:100%;height:210px;display:block;background:var(
               </div>
             </div>
             <div class="act-row">
-              <span class="act-label">💨 Exaustor Climático (Relé 2):</span>
+              <span class="act-label">💨 Exaustor Climático (Relé 4):</span>
               <div class="seg-group">
                 <button id="seg-fan-0" class="seg-btn active" onclick="setModoAtuador('modo_exaustor',0)">AUTO</button>
                 <button id="seg-fan-1" class="seg-btn" onclick="setModoAtuador('modo_exaustor',1)">ON</button>
@@ -494,7 +494,7 @@ canvas.plot{width:100%;max-width:100%;height:210px;display:block;background:var(
               </div>
             </div>
             <div class="act-row">
-              <span class="act-label">💧 Bomba Submersa DWC (Relé 3):</span>
+              <span class="act-label">💧 Bomba Submersa / Cascata (Relé 1):</span>
               <div class="seg-group">
                 <button id="seg-bomba-0" class="seg-btn active" onclick="setModoAtuador('modo_bomba_agua',0)">AUTO</button>
                 <button id="seg-bomba-1" class="seg-btn" onclick="setModoAtuador('modo_bomba_agua',1)">ON</button>
@@ -502,8 +502,8 @@ canvas.plot{width:100%;max-width:100%;height:210px;display:block;background:var(
               </div>
             </div>
             <div class="act-row">
-              <span class="act-label">🫧 Oxigenador DWC (Relé 4):</span>
-              <b id="lbl-bomba-ar" style="font-size:12px;color:var(--green)">AR: ON | ÁGUA: ON</b>
+              <span class="act-label">🌊 Oxigenação em Cascata / Relé 2:</span>
+              <b id="lbl-bomba-ar" style="font-size:12px;color:var(--green)">CASCATA: ON | RELÉ 2: RESERVA</b>
             </div>
           </div>
         </div>
@@ -682,8 +682,8 @@ pH Correção: Estável (0.0ml)</div>
           </div>
 
           <div class="resumo-box">
-            <div id="res-luz">☀️ Iluminação: 18.0 h/dia (Início 06:00)</div>
-            <div id="res-bomba">💧 Irrigação: 15m ON / 45m OFF</div>
+            <div id="res-luz">☀️ Iluminação: 16.0 h/dia (Início 06:00)</div>
+            <div id="res-bomba">💧 Circulação / Cascata: 15m ON / 15m OFF</div>
             <div id="res-fan">💨 Clima: Exaustão &gt; 26.0°C</div>
           </div>
 
@@ -803,7 +803,7 @@ pH Correção: Estável (0.0ml)</div>
           </div>
           <div class="inner-box" style="margin-top:12px">
             <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px">ESTADO DOS 4 RELÉS (LOW-TRIGGER)</div>
-            <div id="diag-reles" style="font-size:12px;color:var(--text);line-height:1.6">Luz: -- | Exaustor: -- | Bomba Água: -- | Bomba Ar: --</div>
+            <div id="diag-reles" style="font-size:12px;color:var(--text);line-height:1.6">Luz: -- | Exaustor: -- | Bomba Submersa: -- | Relé 2: Reserva</div>
           </div>
           <div class="inner-box" style="margin-top:12px">
             <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px">ÚLTIMO EVENTO DO SISTEMA</div>
@@ -836,7 +836,7 @@ pH Correção: Estável (0.0ml)</div>
       <div class="form-row"><label>Início da Luz (Minuto 0-59):</label><input id="m-min" class="ctk-input inp-sm" type="number"></div>
       <div style="height:1px;background:var(--border);margin:6px 0"></div>
       <div class="form-row"><label>Bomba Submersa - ON (min):</label><input id="m-bon" class="ctk-input inp-sm" type="number"></div>
-      <div class="form-row"><label>Bomba Submersa - PAUSA (min):</label><input id="m-boff" class="ctk-input inp-sm" type="number"></div>
+      <div class="form-row"><label>Bomba Submersa - PAUSA (min, 0=24h):</label><input id="m-boff" class="ctk-input inp-sm" type="number"></div>
     </div>
     <div class="btn-grid-2">
       <button class="ctk-btn btn-dark" onclick="fecharModais()">CANCELAR</button>
@@ -895,7 +895,7 @@ const ESPECIES_BASE = {
 };
 
 let cultivosSalvos = {
-  "Alface Experimental #01": { cultura:"ALFACE", fase:"VEGETATIVO", ...ESPECIES_BASE["ALFACE"], inicio_luz:6, inicio_minuto:0, bomba_on:15, bomba_off:45, fertilizante:"Flex Azul + Vermelho (A+B)", taxa_ab:0.84 }
+  "Alface Experimental #01": { cultura:"ALFACE", fase:"VEGETATIVO", ...ESPECIES_BASE["ALFACE"], inicio_luz:6, inicio_minuto:0, bomba_on:15, bomba_off:15, fertilizante:"Flex Azul + Vermelho (A+B)", taxa_ab:0.84 }
 };
 
 try{
@@ -981,8 +981,8 @@ const gem = {
   ph_min:5.5, ph_max:6.5, ec_min:1.0, ec_max:1.8,
   temp_ar_min:18, temp_ar_max:26, temp_agua_min:18, temp_agua_max:26,
   umidade_min:50, umidade_max:80,
-  fotoperiodo:18, inicio_luz:6, inicio_minuto:0,
-  bomba_on:15, bomba_off:45, volume_litros:10.0,
+  fotoperiodo:16, inicio_luz:6, inicio_minuto:0,
+  bomba_on:15, bomba_off:15, volume_litros:10.0,
   temperatura_ar:24.5, umidade_ar:60.0, temperatura_agua:22.0,
   ph:6.0, ec:1.4, nivel_agua:100.0,
   saude:100.0, dia_cultivo:0,
@@ -1076,14 +1076,15 @@ function diagnosticarSimulador(minDecorridos){
   }
 
   const crit = gem.nivel_agua <= 10;
-  gem.bomba_ar = !crit;
   if(crit) gem.bomba_agua = false;
   else if(gem.modo_bomba_agua === 1) gem.bomba_agua = true;
   else if(gem.modo_bomba_agua === 2) gem.bomba_agua = false;
+  else if(gem.bomba_off <= 0) gem.bomba_agua = true;
   else {
     const ciclo = Math.max(1, gem.bomba_on + gem.bomba_off);
     gem.bomba_agua = (ag % ciclo) < gem.bomba_on;
   }
+  gem.bomba_ar = gem.bomba_agua;
 }
 
 function onSimSlider(campo, val){
@@ -1154,7 +1155,7 @@ function sincronizarSliders(d){
 function atualizarResumosReceita(cfg){
   const pad = n => String(n).padStart(2,'0');
   $('res-luz').textContent = `☀️ Iluminação: ${Number(cfg.fotoperiodo).toFixed(1)} h/dia (Início ${pad(cfg.inicio_luz)}:${pad(cfg.inicio_minuto||0)})`;
-  $('res-bomba').textContent = `💧 Irrigação: ${cfg.bomba_on}m ON / ${cfg.bomba_off}m OFF`;
+  $('res-bomba').textContent = `💧 Cascata/Bomba: ${cfg.bomba_on}m ON / ${cfg.bomba_off}m OFF`;
   $('res-fan').textContent = `💨 Clima: Exaustão > ${Number(cfg.temp_ar_max).toFixed(1)}°C / ${Number(cfg.umidade_max).toFixed(0)}% (Hist. -2°C / -5%)`;
   $('res-ph').textContent = `🧪 pH: ${cfg.ph_min} a ${cfg.ph_max}`;
   $('res-ec').textContent = `⚡ EC: ${cfg.ec_min} a ${cfg.ec_max}`;
@@ -1248,8 +1249,9 @@ function atualizarInterface(){
   setSeg('seg-fan', d.modo_exaustor);
   setSeg('seg-bomba', d.modo_bomba_agua);
 
-  $('lbl-bomba-ar').textContent = `AR: ${d.bomba_ar ? 'ON' : 'PARADO'} | ÁGUA: ${d.bomba_agua ? 'ON' : 'OFF'}`;
-  $('lbl-bomba-ar').style.color = d.bomba_ar ? 'var(--green)' : 'var(--red)';
+  const nivelCritico = d.nivel_agua <= 10;
+  $('lbl-bomba-ar').textContent = nivelCritico ? 'CORTE ANTI-SECO (NÍVEL BAIXO)' : (d.bomba_agua ? 'CASCATA ATIVA (ON) | RELÉ 2: RESERVA' : 'EM PAUSA (CICLO) | RELÉ 2: RESERVA');
+  $('lbl-bomba-ar').style.color = nivelCritico ? 'var(--red)' : (d.bomba_agua ? 'var(--green)' : 'var(--amber)');
 
   $('sm-tar').textContent = `Meta: ${cfg.temp_ar_min} a ${cfg.temp_ar_max} °C`;
   $('sm-umi').textContent = `Meta: ${cfg.umidade_min} a ${cfg.umidade_max} %`;
@@ -1294,7 +1296,7 @@ function atualizarInterface(){
   setDiag('diag-rtc', ultimoEsp.rtc_ok ? 'DS3231 OK (I2C)' : 'Relógio Software (Fallback)', ultimoEsp.rtc_ok ? 'var(--green)' : 'var(--amber)');
   setDiag('diag-sd', ultimoEsp.sd_ok ? 'Gravando CSV (SPI)' : 'Não inserido', ultimoEsp.sd_ok ? 'var(--green)' : 'var(--muted)');
   const relEl = $('diag-reles');
-  if(relEl) relEl.textContent = `Luz: ${d.luz ? 'ON' : 'OFF'} | Exaustor: ${d.exaustor ? 'ON' : 'OFF'} | Bomba Água: ${d.bomba_agua ? 'ON' : 'OFF'} | Bomba Ar: ${d.bomba_ar ? 'ON' : 'OFF'}`;
+  if(relEl) relEl.textContent = `Luz: ${d.luz ? 'ON' : 'OFF'} | Exaustor: ${d.exaustor ? 'ON' : 'OFF'} | Bomba Submersa: ${d.bomba_agua ? 'ON' : 'OFF'} | Relé 2: Reserva`;
 
   atualizarResumosReceita(cfg);
   desenharTodosGraficos();

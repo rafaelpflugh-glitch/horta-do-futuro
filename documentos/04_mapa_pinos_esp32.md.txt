@@ -19,9 +19,9 @@
 | **GPIO 4** | **DHT22** (`DATA`) | Digital Bidirecional | Temp. e Umidade do Ar (VCC = 3,3 V) |
 | **GPIO 5** | **TFT 2.8"** (`TFT_CS`) | SPI Chip Select | Pull-up / HIGH no boot; driver `ST7789` |
 | **GPIO 13** | **DS18B20** (`DATA`) | OneWire | **Resistor pull-up 4,7 kΩ** entre GPIO 13 e 3,3 V |
-| **GPIO 14** | **Relé 1 — Bomba de Água** | Saída Digital (Low-Trigger) | `HIGH` no boot (desligado); `LOW` aciona |
+| **GPIO 14** | **Relé 1 — Bomba Submersa (Cascata)** | Saída Digital (Low-Trigger) | Circulação + oxigenação por queda d'água; corte anti-seco |
 | **GPIO 15** | **MicroSD** (`SD_CS`) | SPI Chip Select | Compartilha barramento VSPI; HIGH no boot |
-| **GPIO 16** | **Relé 2 — Bomba de Ar (DWC)** | Saída Digital (Low-Trigger) | Contínua 24h (desliga se nível crítico) |
+| **GPIO 16** | **Relé 2 — Auxiliar / Reserva** | Saída Digital (Low-Trigger) | Mantido em `HIGH` (OFF); reservado para expansão futura |
 | **GPIO 17** | **Relé 3 — Iluminação LED Grow** | Saída Digital (Low-Trigger) | Controlada por fotoperíodo RTC / Manual |
 | **GPIO 18** | **SPI `SCK`** (TFT + Touch + SD) | SPI Clock | Barramento VSPI (20 MHz TFT / 2,5 MHz Touch) |
 | **GPIO 19** | **SPI `MISO`** (TFT + Touch + SD) | SPI Data In | Leitura do Touch `XPT2046` e MicroSD |

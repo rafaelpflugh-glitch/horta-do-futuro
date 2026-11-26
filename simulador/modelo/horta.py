@@ -34,10 +34,10 @@ class Horta:
         self.taxa_ph_down = 0.5       
         self.taxa_ph_up = 0.5          
 
-        # Automação Independente (Timers & Duas Fans)
-        self.perfil_automacao_ativo = "Padrão Industrial DWC"
+        # Automação Independente (Bomba Submersa com Oxigenação em Cascata)
+        self.perfil_automacao_ativo = "Bomba Submersa (Cascata)"
         self.bomba_agua_liga_min = 15
-        self.bomba_agua_desliga_min = 45
+        self.bomba_agua_desliga_min = 15
         self.temp_exaustor_on = 28.0      # Fan de Exaustão (Saída de ar quente)
         self.temp_insuflador_on = 25.0    # Fan de Insuflação (Entrada de ar fresco)
 
@@ -412,9 +412,8 @@ class Horta:
         # Espelha estado único de ventilação (hardware possui 1 canal de relé de exaustão no GPIO 27)
         self.ventilacao_insuflador = self.ventilacao_exaustor
 
-        # 3. Lógica das Bombas DWC (Água e Aeração com proteção de nível crítico)
+        # 3. Lógica da Bomba Submersa (Circulação + Oxigenação em Cascata com proteção anti-seco)
         nivel_critico = self.nivel_agua <= 10.0
-        self.bomba_ar = not nivel_critico
 
         if nivel_critico:
             self.desligar_bomba()
@@ -425,12 +424,18 @@ class Horta:
         else:
             bon = max(1, int(getattr(self.config, "bomba_on_min", self.bomba_agua_liga_min)))
             boff = max(0, int(getattr(self.config, "bomba_off_min", self.bomba_agua_desliga_min)))
-            ciclo = max(1, bon + boff)
-            minuto_ciclo = (self.hora_atual * 60 + self.minuto_atual) % ciclo
-            if minuto_ciclo < bon:
+            if boff <= 0:
                 self.ligar_bomba()
             else:
-                self.desligar_bomba()
+                ciclo = max(1, bon + boff)
+                minuto_ciclo = (self.hora_atual * 60 + self.minuto_atual) % ciclo
+                if minuto_ciclo < bon:
+                    self.ligar_bomba()
+                else:
+                    self.desligar_bomba()
+
+        # Espelha oxigenação pela queda/cascata da própria bomba submersa
+        self.bomba_ar = self.bomba
 
         self.atualizar_fotoperiodo()
 
@@ -445,9 +450,9 @@ class Horta:
         self.volume_solucao_ml = self.capacidade_reservatorio_ml
         self.nivel_agua = 100.0
 
-        self.perfil_automacao_ativo = "Padrão Industrial DWC"
+        self.perfil_automacao_ativo = "Bomba Submersa (Cascata)"
         self.bomba_agua_liga_min = 15
-        self.bomba_agua_desliga_min = 45
+        self.bomba_agua_desliga_min = 15
         self.temp_exaustor_on = 28.0
         self.temp_insuflador_on = 25.0
 

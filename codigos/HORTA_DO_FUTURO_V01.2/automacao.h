@@ -61,32 +61,33 @@ void controlarVentilacao() {
 
 void controlarBombas() {
     bool nivelCritico = !solucao.nivelOK;
-    bool statusAr = !nivelCritico;
 
     unsigned long onMs = (unsigned long)max(1, cultivoAtual.bombaOnMin) * 60000UL;
     unsigned long offMs = (unsigned long)max(0, cultivoAtual.bombaOffMin) * 60000UL;
     unsigned long cicloTotalMs = onMs + offMs;
-    if (cicloTotalMs == 0) cicloTotalMs = 3600000UL;
+    if (cicloTotalMs == 0) cicloTotalMs = 1800000UL;
 
     unsigned long tempoNoCiclo = millis() % cicloTotalMs;
     bool statusAgua = false;
 
     if (nivelCritico) {
-        // Proteção contra queima a seco: desliga bomba submersa se nível crítico
+        // Proteção contra queima a seco: desliga bomba submersa imediatamente
         statusAgua = false;
     } else if (modoBombaAgua == 0) {
-        statusAgua = (tempoNoCiclo < onMs);
+        statusAgua = (offMs == 0) ? true : (tempoNoCiclo < onMs);
     } else if (modoBombaAgua == 1) {
         statusAgua = true;
     } else if (modoBombaAgua == 2) {
         statusAgua = false;
     }
 
-    atuadores.aeracao = statusAr;
+    // Sistema opera apenas com Bomba Submersa (recirculação + oxigenação por queda/cascata)
+    // Canal Relé 2 (GPIO 16) permanece desligado em modo reserva para expansão futura
     atuadores.bombaAgua = statusAgua;
+    atuadores.aeracao = statusAgua;
 
-    digitalWrite(RELE_BOMBA_AR, statusAr ? LOW : HIGH);
     digitalWrite(RELE_BOMBA_AGUA, statusAgua ? LOW : HIGH);
+    digitalWrite(RELE_AUXILIAR, HIGH);
 }
 
 void atualizarAutomacao() {

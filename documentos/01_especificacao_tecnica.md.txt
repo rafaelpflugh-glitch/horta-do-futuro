@@ -11,7 +11,7 @@
 - **Nome do Projeto:** HORTA DO FUTURO
 - **Versão:** V2.0 (Firmware ESP32 + Display TFT 2.8" Touch + Web App/PWA Wi-Fi + Gêmeo Digital Desktop Python)
 - **Categoria:** Sistema embarcado de monitoramento, diagnóstico biológico e automação agrícola (Técnico em Eletrônica)
-- **Método Hidropônico:** DWC (*Deep Water Culture* — Cultivo em Água Profunda com aeração contínua)
+- **Método Hidropônico:** DWC / Recirculação em Cascata (*Deep Water Culture* com oxigenação por queda d'água via bomba submersa)
 - **Plataforma Principal:** ESP32 DevKit V1 (38 pinos, ESP32-WROOM-32, dual-core 240 MHz, Wi-Fi 2.4 GHz)
 
 ---
@@ -35,11 +35,11 @@ O grande diferencial da versão V2.0 é a **sincronização bidirecional em trê
 - Monitorar pH e condutividade elétrica EC/TDS da solução nutritiva;
 - Monitorar nível de água do reservatório por boia magnética com filtro anti-marola (debounce de 3 leituras);
 - Detectar falhas de sensores desconectados (DHT22 e DS18B20 offline após 3 falhas consecutivas);
-- Automatizar 4 relés optoacoplados (Low-Trigger com inicialização *safe-boot*):
-  - **Iluminação Grow LED** (fotoperíodo via RTC DS3231 + fallback em software);
-  - **Exaustor / Ventilação** (acionamento por temperatura ou umidade máxima com histerese real de `-2,0 °C` e `-5,0 %`);
-  - **Bomba de Ar / Oxigenador DWC** (contínua 24h com corte de segurança em nível crítico);
-  - **Bomba Submersa de Circulação** (ciclo configurável ON/OFF + proteção contra funcionamento a seco);
+- Automatizar os relés optoacoplados (Low-Trigger com inicialização *safe-boot*):
+  - **Bomba Submersa de Circulação e Oxigenação em Cascata (Relé 1)** (ciclo configurável ON/OFF — padrão 15 min ON / 15 min OFF ou contínuo 24h com `OFF=0` — + proteção prioritária contra funcionamento a seco via boia magnética);
+  - **Canal Auxiliar / Reserva (Relé 2)** (mantido desligado em espera para expansão futura, ex.: bomba dosadora ou aerador auxiliar);
+  - **Iluminação Grow LED (Relé 3)** (fotoperíodo via RTC DS3231 + fallback em software);
+  - **Exaustor / Ventilação (Relé 4)** (acionamento por temperatura ou umidade máxima com histerese real de `-2,0 °C` e `-5,0 %`);
 - Persistir toda a configuração, receita ativa, volume do reservatório, modos de atuadores, dia de cultivo e calibração de pH/EC na **memória não-volátil NVS** do ESP32 (resistente a quedas de energia);
 - Registrar logs periódicos em **Cartão MicroSD (CSV)** com data e hora reais;
 - Permitir cadastro completo de novas culturas (com todos os limites ideais + fotoperíodo + volume do reservatório) e exclusão de culturas/receitas personalizadas;

@@ -370,12 +370,12 @@ class JanelaPrincipal(ctk.CTk):
 
         self.seg_modo_luz = criar_linha_atuador(c4, "☀️ Painel LED Grow (Relé 3):", "luz")
         self.seg_modo_exaustor = criar_linha_atuador(c4, "💨 Exaustor Climático (Relé 4):", "exaustor")
-        self.seg_modo_bomba = criar_linha_atuador(c4, "💧 Bomba Submersa DWC (Relé 1):", "bomba_agua")
+        self.seg_modo_bomba = criar_linha_atuador(c4, "💧 Bomba Submersa / Cascata (Relé 1):", "bomba_agua")
 
         f_ar_dwc = ctk.CTkFrame(c4, fg_color="#02040A", corner_radius=8, border_width=1, border_color="#1E293B")
         f_ar_dwc.pack(fill="x", padx=14, pady=(4, 14))
-        ctk.CTkLabel(f_ar_dwc, text="🫧 Oxigenador DWC (Relé 2 - Contínuo):", font=("Segoe UI", 12, "bold"), text_color="#CBD5E1").pack(side="left", padx=14, pady=10)
-        self.label_status_bomba_ar = ctk.CTkLabel(f_ar_dwc, text="OPERANDO (OK)", font=("Segoe UI", 12, "bold"), text_color="#10B981")
+        ctk.CTkLabel(f_ar_dwc, text="🌊 Oxigenação em Cascata / Relé 2:", font=("Segoe UI", 12, "bold"), text_color="#CBD5E1").pack(side="left", padx=14, pady=10)
+        self.label_status_bomba_ar = ctk.CTkLabel(f_ar_dwc, text="CASCATA ATIVA | RELÉ 2: RESERVA", font=("Segoe UI", 12, "bold"), text_color="#10B981")
         self.label_status_bomba_ar.pack(side="right", padx=16, pady=10)
 
         # ================= COLUNA DIREITA (SIMULADOR) =================
@@ -776,7 +776,7 @@ class JanelaPrincipal(ctk.CTk):
             ctk.CTkFrame(f_form, height=1, fg_color="#1E293B").pack(fill="x", padx=16, pady=6)
             
             e_bon = criar_input(f_form, "Bomba Submersa - ON (min):", getattr(cfg, 'bomba_on_min', 15))
-            e_boff = criar_input(f_form, "Bomba Submersa - PAUSA (min):", getattr(cfg, 'bomba_off_min', 45))
+            e_boff = criar_input(f_form, "Bomba Submersa - PAUSA (min, 0=24h):", getattr(cfg, 'bomba_off_min', 15))
             
             ctk.CTkFrame(f_form, height=1, fg_color="#1E293B").pack(fill="x", padx=16, pady=6)
             ctk.CTkLabel(
@@ -897,7 +897,7 @@ class JanelaPrincipal(ctk.CTk):
         h = getattr(cfg, 'inicio_luz_hora', 6)
         m = getattr(cfg, 'inicio_luz_minuto', 0)
         self.lbl_resumo_luz.configure(text=f"☀️ Iluminação: {getattr(cfg, 'fotoperiodo_horas', 18.0)} h/dia (Início {h:02d}:{m:02d})")
-        self.lbl_resumo_bomba.configure(text=f"💧 Irrigação: {getattr(cfg, 'bomba_on_min', 15)}m ON / {getattr(cfg, 'bomba_off_min', 45)}m OFF")
+        self.lbl_resumo_bomba.configure(text=f"💧 Cascata/Bomba: {getattr(cfg, 'bomba_on_min', 15)}m ON / {getattr(cfg, 'bomba_off_min', 15)}m OFF")
         self.lbl_resumo_fan.configure(text=f"💨 Clima: Exaustão > {getattr(cfg, 'temperatura_ar_max', 26.0)}°C / {getattr(cfg, 'umidade_ar_max', 80.0)}% (Hist. -2°C / -5%)")
         
         self.lbl_resumo_ph.configure(text=f"🧪 pH: {getattr(cfg, 'ph_min', 5.5)} a {getattr(cfg, 'ph_max', 6.5)}")
@@ -1397,7 +1397,7 @@ class JanelaPrincipal(ctk.CTk):
         f_reles = ctk.CTkFrame(c_diag, fg_color="#02040A", corner_radius=10, border_width=1, border_color="#1E293B")
         f_reles.pack(fill="x", padx=20, pady=(0, 12))
         ctk.CTkLabel(f_reles, text="ESTADO DOS 4 RELÉS (LOW-TRIGGER)", font=("Segoe UI", 11, "bold"), text_color="#64748B").pack(anchor="w", padx=14, pady=(10, 4))
-        self.lbl_diag_reles = ctk.CTkLabel(f_reles, text="Luz: -- | Exaustor: -- | Bomba Água: -- | Bomba Ar: --", font=("Segoe UI", 12, "bold"), text_color="#F8FAFC", justify="left")
+        self.lbl_diag_reles = ctk.CTkLabel(f_reles, text="Luz: -- | Exaustor: -- | Bomba Submersa: -- | Relé 2: Reserva", font=("Segoe UI", 12, "bold"), text_color="#F8FAFC", justify="left")
         self.lbl_diag_reles.pack(anchor="w", padx=14, pady=(0, 10))
 
         f_evt = ctk.CTkFrame(c_diag, fg_color="#02040A", corner_radius=10, border_width=1, border_color="#1E293B")
@@ -1989,15 +1989,17 @@ class JanelaPrincipal(ctk.CTk):
             cor_luz = "#F59E0B" if luz_on else "#94A3B8"
         self.label_dash_luz.configure(text=txt_luz, text_color=cor_luz)
 
-        # Status da Bomba de Aeração DWC (Relé 2)
-        ar_on = bool(dados.get("bomba_ar", dados['nivel_agua'] > 10))
+        # Status da Bomba Submersa / Oxigenação em Cascata (Relé 1) e Relé 2 Reserva
+        b_agua_on = bool(dados.get("bomba", False))
         if hasattr(self, "label_status_bomba_ar"):
-            b_agua_on = bool(dados.get("bomba", False))
-            txt_ar = f"AR: {'ON' if ar_on else 'PARADO'} | ÁGUA: {'ON' if b_agua_on else 'OFF'}"
-            self.label_status_bomba_ar.configure(
-                text=txt_ar,
-                text_color="#10B981" if ar_on else "#EF4444"
-            )
+            nivel_critico = dados['nivel_agua'] <= 10.0
+            if nivel_critico:
+                txt_ar, cor_ar = "CORTE ANTI-SECO (NÍVEL BAIXO)", "#EF4444"
+            elif b_agua_on:
+                txt_ar, cor_ar = "CASCATA ATIVA (ON) | RELÉ 2: RESERVA", "#10B981"
+            else:
+                txt_ar, cor_ar = "EM PAUSA (CICLO) | RELÉ 2: RESERVA", "#F59E0B"
+            self.label_status_bomba_ar.configure(text=txt_ar, text_color=cor_ar)
 
         if len(problemas) == 0 and saude >= 70:
             self.label_saude_status_texto.configure(text=f"✅ {status_saude}: Condições ideais para o desenvolvimento", text_color="#10B981")
@@ -2036,7 +2038,7 @@ class JanelaPrincipal(ctk.CTk):
             )
             b_agua_on = bool(dados.get("bomba", False))
             self.lbl_diag_reles.configure(
-                text=f"Luz: {'ON' if luz_on else 'OFF'} | Exaustor: {'ON' if fan_on else 'OFF'} | Bomba Água: {'ON' if b_agua_on else 'OFF'} | Bomba Ar: {'ON' if ar_on else 'OFF'}"
+                text=f"Luz: {'ON' if luz_on else 'OFF'} | Exaustor: {'ON' if fan_on else 'OFF'} | Bomba Submersa: {'ON' if b_agua_on else 'OFF'} | Relé 2: Reserva"
             )
 
         if "Temperatura do ar" in self.labels_metas:
