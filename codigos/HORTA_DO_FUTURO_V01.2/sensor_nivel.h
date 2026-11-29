@@ -18,7 +18,7 @@ void iniciarSensorNivel() {
 }
 
 void lerNivel() {
-    // Debounce de 3 leituras consecutivas para ignorar marolas/bolhas da pedra porosa DWC
+    // Debounce de 3 leituras consecutivas para ignorar ondulações do retorno em cascata DWC
     bool estadoBruto = (digitalRead(PINO_NIVEL) == LOW);
     if (estadoBruto == ultimoEstadoBrutoNivel) {
         if (contadorDebounceNivel < 3) contadorDebounceNivel++;

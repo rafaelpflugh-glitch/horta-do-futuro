@@ -38,7 +38,7 @@
 | **Bomba Submersa de Circulação (127 VCA)** | 1 | Bomba submersa **127 VCA / 60 Hz** com mangueira de retorno em queda d'água (5–10 cm acima da lâmina d'água) para homogeneizar nutrientes e **oxigenar a solução por efeito cascata** | **Obrigatório (Relé 1)** |
 | **Mangueira Flexível para Retorno** | 1 m | Compatível com o bocal da bomba submersa (para criar o retorno em cascata sobre o reservatório) | Obrigatório |
 | **Lâmpada / Painel LED Grow (127 VCA)** | 1 | Iluminação Full Spectrum **127 VCA / 60 Hz** | Obrigatório (Relé 3) |
-| **Fans / Exaustor Climático (12 VCC)** | 1–2 | Ventiladores **12 VCC** alimentados por fonte 12 VCC dedicada via contato isolado do Relé 4 | Obrigatório (Relé 4) |
+| **Fans Climáticos (12 VCC)** | 2 | 1 Fan de **insuflação** + 1 Fan de **exaustão** (ligados em paralelo em **12 VCC**, alimentados por fonte 12 V / 2 A dedicada via contato isolado do Relé 4) | Obrigatório (Relé 4) |
 
 > **Nota de Projeto (Dispensa de Compressor de Ar):** Nesta versão de bancada, a oxigenação da solução nutritiva é realizada exclusivamente pela **recirculação em cascata (queda d'água)** promovida pela bomba submersa — eliminando o ruído, o custo extra e o risco de retorno de água por sifão típicos de compressores externos. O **Relé 2 (GPIO 16)** permanece disponível como canal auxiliar de expansão (ex.: bomba dosadora ou aerador auxiliar futuro).
 
@@ -48,9 +48,9 @@
 
 | Item | Quant. | Especificação | Status / Obs. |
 |---|---|---|---|
-| **Fonte Chaveada 5 V ≥ 2 A (ou 3 A)** | 1 | Alimentação dedicada e estável para ESP32 + TFT + Relés + Sensores (não alimentar relés apenas pela USB do PC) | **Obrigatório** |
-| **Fonte 12 V (se usar Fan/Bomba 12 V)** | 1 | Conforme tensão dos atuadores CC escolhidos | Conforme atuadores |
-| **Disjuntor Diferencial Residual (DR 30 mA)** | 1 | Proteção contra choque elétrico em instalações AC próximas à água | **Crítico (segurança)** |
+| **Fonte Chaveada 5 V / 2 A** | 1 | Alimentação dedicada e estável para ESP32 + TFT + Relés + Sensores (não alimentar relés apenas pela USB do PC) | **Obrigatório** |
+| **Fonte Chaveada 12 V / 2 A (Isolada)** | 1 | Exclusiva para os 2 Fans 12 VCC (insuflação + exaustão), galvanicamente isolada do 127 VCA e da lógica 5 V | **Obrigatório** |
+| **DDR Mitsubishi Electric `NV-L22AZC`** | 1 | Disjuntor Diferencial Residual 2P (`100–240 VCA`, `20 A`, alta sensibilidade **`IΔn = 10 mA`**, disparo ≤ 0,1 s, proteção contra sobrecarga, curto e fuga à terra) | **Crítico (segurança NBR 5410)** |
 | **Caixa Hermética (IP65) + Prensa-Cabos** | 1 | Isolar eletrônica e relés da umidade da estufa e respingos | Obrigatório |
 | **Placa Perfurada / Bornes KRE / Cabos** | 1 kit | Fios AWG 22 (sinais) e 1,5 mm² (AC), bornes para manutenção | Obrigatório |
 

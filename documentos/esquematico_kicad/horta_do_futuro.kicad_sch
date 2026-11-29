@@ -7,12 +7,12 @@
   (title_block
     (title "HORTA DO FUTURO (V2.0) - ESQUEMATICO ELETRICO COMPLETO")
     (date "2026-12")
-    (rev "2.1")
+    (rev "2.2")
     (company "ESCOLA TECNICA ESTADUAL PAROBE - TECNICO EM ELETRONICA")
     (comment 1 "Aluno: Rafael Henrique Cardoso Pflug | Turma: 642 N1")
     (comment 2 "MCU: ESP32 DevKit V1 | IHM: TFT 2.8 ST7789 (TPM408-2.8) + XPT2046 + MicroSD")
-    (comment 3 "Alimentacao: 127 VCA / 60 Hz (NBR 5410) -> DR 30mA + Disj. 10A -> 5 VCC / 12 VCC")
-    (comment 4 "Cargas: Bomba 127 VCA (Cascata), Grow 127 VCA, Fans 12 VCC | pH BNC (PH-4502C)")
+    (comment 3 "Rede 127 VCA/60 Hz (NBR 5410) -> DDR NV-L22AZC (20A/10mA) -> 5V/2A + 12V/2A")
+    (comment 4 "Cargas: Bomba 127 VCA, Grow 127 VCA, 2x Fans 12 VCC | pH BNC (10k/20k)")
   )
 
   (lib_symbols
@@ -53,7 +53,7 @@
 
     (symbol "Horta:DR_Disjuntor_AC" (in_bom yes) (on_board yes)
       (property "Reference" "F" (at 0 12.70 0) (effects (font (size 1.27 1.27))))
-      (property "Value" "DR_30mA_Disj_10A" (at 0 -12.70 0) (effects (font (size 1.27 1.27))))
+      (property "Value" "DDR_NV-L22AZC_20A_10mA" (at 0 -12.70 0) (effects (font (size 1.27 1.27))))
       (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
       (symbol "DR_Disjuntor_AC_0_1"
@@ -399,7 +399,7 @@
   (symbol (lib_id "Horta:DR_Disjuntor_AC") (at 68.58 45.72 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid "20000000-0000-4000-8000-000000000003")
     (property "Reference" "F1" (at 68.58 33.02 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "DR_30mA_Disj_10A" (at 68.58 58.42 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "DDR_Mitsubishi_NV-L22AZC_20A_10mA" (at 68.58 58.42 0) (effects (font (size 1.143 1.143))))
     (property "Footprint" "" (at 68.58 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 68.58 45.72 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid "21000000-0000-4000-8000-000000000005"))
@@ -449,7 +449,7 @@
   (symbol (lib_id "Horta:Fonte_Chaveada") (at 116.84 76.20 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid "20000000-0000-4000-8000-000000000005")
     (property "Reference" "PS2" (at 116.84 66.04 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "Fonte_Chaveada_12VCC_1A" (at 116.84 86.36 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "Fonte_Chaveada_12VCC_2A" (at 116.84 86.36 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "" (at 116.84 76.20 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 116.84 76.20 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid "21000000-0000-4000-8000-000000000013"))
@@ -822,7 +822,7 @@
   (symbol (lib_id "Horta:Fan_DC") (at 363.22 226.06 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
     (uuid "20000000-0000-4000-8000-000000000053")
     (property "Reference" "M2" (at 370.84 223.52 0) (effects (font (size 1.27 1.27)) (justify left)))
-    (property "Value" "Fans_Exaustor_12VCC" (at 370.84 228.60 0) (effects (font (size 1.143 1.143)) (justify left)))
+    (property "Value" "2x_Fans_12VCC_Insufl_Exaust" (at 370.84 228.60 0) (effects (font (size 1.143 1.143)) (justify left)))
     (property "Footprint" "" (at 363.22 226.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (property "Datasheet" "" (at 363.22 226.06 0) (effects (font (size 1.27 1.27)) (hide yes)))
     (pin "1" (uuid "21000000-0000-4000-8000-000000000524"))
@@ -834,7 +834,7 @@
   (wire (pts (xy 327.66 223.52) (xy 353.06 223.52)) (stroke (width 0) (type default)) (uuid "30000000-0000-4000-8000-000000000077"))
   (global_label "GND_12V_ISO" (shape input) (at 353.06 228.60 180) (effects (font (size 1.143 1.143)) (justify right)) (uuid "50000000-0000-4000-8000-000000000057"))
 
-  (text "NOTAS TECNICAS E LEGENDA DOS BLOCOS (PADRAO NBR 5410 / IEC 60617 / config.h V2.0):\n- BLOCO 1 (Alimentacao): Rede monofasica 127 VCA / 60 Hz (F/N/PE) protegida por DR 30 mA + Disjuntor Termomagnetico 10 A (F1).\n  PS1 (5 VCC / >=2 A) alimenta logica, TFT, reles e PH-4502C. PS2 (12 VCC / >=1 A) e dedicada e galvanicamente isolada para os Fans.\n- BLOCO 2 (Sensores): DHT22 (GPIO 4), DS18B20 1-Wire + Pull-up R1=4k7 (GPIO 13), Boia S1 (GPIO 32, INPUT_PULLUP + debounce),\n  Eletrodo pH via Cabo Coaxial BNC -> PH-4502C (U4) -> Divisor Resistivo R2(10k)/R3(20k) limitando <=3,33 V no ADC1 (GPIO 34), EC (GPIO 35).\n- BLOCOS 3 e 4 (Processamento/Tempo Real): ESP32 DevKit V1 (ADC1 sem conflito com Wi-Fi; NVS) + RTC DS3231 (0x68) I2C (GPIO 21/22) + CR2032.\n- BLOCO 5 (IHM/Datalogger): Display TFT 2.8 ST7789 (TPM408-2.8, 320x240) + Touch XPT2046 + MicroSD (/telemetria.csv) em VSPI (18/19/23, CS=5/33/15).\n- BLOCO 6 (Potencia Isolada): 4 Reles Optoacoplados Low-Trigger (Safe-Boot HIGH): K1.1 Bomba Submersa 127 VCA (recirculacao em cascata),\n  K1.2 Canal Auxiliar/Reserva (NC), K1.3 Lampada LED Grow 127 VCA (fotoperiodo RTC), K1.4 Fans/Exaustor 12 VCC (histerese -2 C / -5%)." (at 20.32 254.00 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "70000000-0000-4000-8000-000000000020"))
+  (text "NOTAS TECNICAS E LEGENDA DOS BLOCOS (PADRAO NBR 5410 / IEC 60617 / config.h V2.0):\n- BLOCO 1 (Alimentacao): Rede monofasica 127 VCA / 60 Hz (F/N/PE) protegida por DDR Mitsubishi Electric NV-L22AZC (2P, 20 A, IΔn=10 mA - F1).\n  PS1 (5 VCC / 2 A) alimenta logica, TFT, reles e PH-4502C. PS2 (12 VCC / 2 A) e dedicada e galvanicamente isolada para os 2 Fans.\n- BLOCO 2 (Sensores): DHT22 (GPIO 4), DS18B20 1-Wire + Pull-up R1=4k7 (ou 2x10k em paralelo) (GPIO 13), Boia S1 (GPIO 32, INPUT_PULLUP + debounce),\n  Eletrodo pH via Cabo Coaxial BNC -> PH-4502C (U4) -> Divisor Resistivo R2(10k)/R3(20k) limitando <=3,33 V no ADC1 (GPIO 34), TDS/EC (GPIO 35).\n- BLOCOS 3 e 4 (Processamento/Tempo Real): ESP32 DevKit V1 (ADC1 sem conflito com Wi-Fi; NVS) + RTC DS3231 (0x68) I2C (GPIO 21/22) + CR2032.\n- BLOCO 5 (IHM/Datalogger): Display TFT 2.8 ST7789 (TPM408-2.8, 320x240) + Touch XPT2046 + MicroSD (/telemetria.csv) em VSPI (18/19/23, CS=5/33/15).\n- BLOCO 6 (Potencia Isolada): 4 Reles Optoacoplados Low-Trigger (Safe-Boot HIGH): K1.1 Bomba Submersa 127 VCA (recirculacao em cascata),\n  K1.2 Canal Auxiliar/Reserva (NC), K1.3 Lampada LED Grow 127 VCA (fotoperiodo RTC), K1.4 2x Fans 12 VCC Insuflacao+Exaustao (histerese -2 C / -5%)." (at 20.32 257.81 0) (effects (font (size 1.08 1.08)) (justify left)) (uuid "70000000-0000-4000-8000-000000000020"))
 
   (sheet_instances
     (path "/" (page "1"))

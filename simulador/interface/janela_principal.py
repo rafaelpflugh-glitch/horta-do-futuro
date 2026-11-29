@@ -106,12 +106,12 @@ class JanelaPrincipal(ctk.CTk):
                 pass
         return {
             "Alface Experimental #01": {
-                "cultura": "ALFACE", "fase": "VEGETATIVO", "fotoperiodo": 18.0, 
+                "cultura": "ALFACE", "fase": "VEGETATIVO", "fotoperiodo": 16.0, 
                 "hora": 6, "minuto": 0, "ph_min": 5.5, "ph_max": 6.5, 
                 "ec_min": 1.0, "ec_max": 1.8, "temp_ar_min": 18.0, "temp_ar_max": 26.0, 
                 "temp_agua_min": 18.0, "temp_agua_max": 26.0, "umidade_min": 50.0, 
                 "umidade_max": 80.0, "fertilizante": "Flex Azul + Vermelho (A+B)", "taxa_ab": 0.84,
-                "bomba_on": 15, "bomba_off": 45, "fan_ex": 28.0, "fan_in": 25.0
+                "bomba_on": 15, "bomba_off": 15, "fan_ex": 26.0, "fan_in": 24.0
             }
         }
 
@@ -1141,11 +1141,11 @@ class JanelaPrincipal(ctk.CTk):
             except Exception:
                 cfg.definir_fase("VEGETATIVO")
             
-            cfg.fotoperiodo_horas = dados.get("fotoperiodo", 18.0)
+            cfg.fotoperiodo_horas = dados.get("fotoperiodo", 16.0)
             cfg.inicio_luz_hora = dados.get("hora", 6)
             cfg.inicio_luz_minuto = dados.get("minuto", 0)
             cfg.bomba_on_min = dados.get("bomba_on", 15)
-            cfg.bomba_off_min = dados.get("bomba_off", 45)
+            cfg.bomba_off_min = dados.get("bomba_off", 15)
             cfg.fan_exaustao_trigger = dados.get("fan_ex", 28.0)
             cfg.fan_insuflacao_trigger = dados.get("fan_in", 25.0)
             self.horta.aplicar_parametros_automacao(
@@ -1206,8 +1206,8 @@ class JanelaPrincipal(ctk.CTk):
             
             self.cultivos_salvos_cache[nome_cultivo] = {
                 "cultura": self.combo_cultura.get(), "fase": cfg.fase,
-                "fotoperiodo": getattr(cfg, 'fotoperiodo_horas', 18.0), "hora": getattr(cfg, 'inicio_luz_hora', 6), "minuto": getattr(cfg, 'inicio_luz_minuto', 0),
-                "bomba_on": getattr(cfg, 'bomba_on_min', 15), "bomba_off": getattr(cfg, 'bomba_off_min', 45),
+                "fotoperiodo": getattr(cfg, 'fotoperiodo_horas', 16.0), "hora": getattr(cfg, 'inicio_luz_hora', 6), "minuto": getattr(cfg, 'inicio_luz_minuto', 0),
+                "bomba_on": getattr(cfg, 'bomba_on_min', 15), "bomba_off": getattr(cfg, 'bomba_off_min', 15),
                 "fan_ex": getattr(cfg, 'fan_exaustao_trigger', 28.0), "fan_in": getattr(cfg, 'fan_insuflacao_trigger', 25.0),
                 "ph_min": getattr(cfg, 'ph_min', 5.5), "ph_max": getattr(cfg, 'ph_max', 6.5), "ec_min": getattr(cfg, 'ec_min', 1.0), "ec_max": getattr(cfg, 'ec_max', 1.8),
                 "temp_ar_min": getattr(cfg, 'temperatura_ar_min', 18.0), "temp_ar_max": getattr(cfg, 'temperatura_ar_max', 26.0),
@@ -1262,7 +1262,7 @@ class JanelaPrincipal(ctk.CTk):
                 "inicio_luz": getattr(cfg, 'inicio_luz_hora', 6),
                 "inicio_minuto": getattr(cfg, 'inicio_luz_minuto', 0),
                 "bomba_on": getattr(cfg, 'bomba_on_min', 15),
-                "bomba_off": getattr(cfg, 'bomba_off_min', 45),
+                "bomba_off": getattr(cfg, 'bomba_off_min', 15),
                 "volume_litros": getattr(cfg, 'volume_litros', 10.0),
                 "fertilizante": self.horta.nome_fertilizante,
                 "taxa_ab": self.horta.gramas_por_litro_recomendado
@@ -1304,7 +1304,8 @@ class JanelaPrincipal(ctk.CTk):
         self.fig2 = Figure(figsize=(5, 2.4), dpi=100)
         self.fig2.patch.set_facecolor('#050B14')
         self.ax2 = self.fig2.add_subplot(111)
-        self.configurar_estilo_eixo(self.ax2, "pH / EC", 0, 14)
+        self.ax2_ec = self.ax2.twinx()
+        self.configurar_estilo_eixo(self.ax2, "pH", 4, 9)
         self.canvas2 = FigureCanvasTkAgg(self.fig2, master=g2_frame)
         self.canvas2.get_tk_widget().pack(fill="both", expand=True, padx=14, pady=10)
 
@@ -1410,13 +1411,14 @@ class JanelaPrincipal(ctk.CTk):
 
     def configurar_estilo_eixo(self, ax, ylabel, ymin, ymax):
         ax.set_facecolor('#050B14')
-        ax.tick_params(colors='#94A3B8', labelsize=11)
-        ax.spines['bottom'].set_color('#1E293B')
-        ax.spines['left'].set_color('#1E293B')
+        ax.tick_params(colors='#94A3B8', labelsize=9.5)
+        ax.spines['bottom'].set_color('#334155')
+        ax.spines['left'].set_color('#334155')
         ax.spines['top'].set_visible(False)
         ax.spines['right'].set_visible(False)
-        ax.set_ylabel(ylabel, color="#94A3B8", fontsize=11)
+        ax.set_ylabel(ylabel, color="#CBD5E1", fontsize=10, fontweight="bold")
         ax.set_ylim(ymin, ymax)
+        ax.grid(True, linestyle='--', linewidth=0.6, color='#1E293B', alpha=0.85)
 
     # ================= LOGICA DO ESP32 & SIMULADOR =================
     def sincronizar_chaves(self, origem):
@@ -1808,6 +1810,8 @@ class JanelaPrincipal(ctk.CTk):
 
         for ax, canvas in [(self.ax1, self.canvas1), (self.ax2, self.canvas2), (self.ax3, self.canvas3), (self.ax_sinc, self.canvas_sinc)]:
             ax.clear()
+            if ax is self.ax2 and hasattr(self, "ax2_ec"):
+                self.ax2_ec.clear()
             canvas.draw()
         
         self.atualizar_interface()
@@ -1877,42 +1881,101 @@ class JanelaPrincipal(ctk.CTk):
                 self.historico_sinc[k]["gem"].pop(0); self.historico_sinc[k]["real"].pop(0)
 
         cor_grafico = "#38BDF8" if self.modo_hardware_real else "#F59E0B"
+        cfg = self.horta.config
+        x_t = self.historico_tempo
 
+        # 1. Saúde Biológica (%) com faixas de status, área sombreada, marcadores e estatísticas
         self.ax1.clear()
         self.configurar_estilo_eixo(self.ax1, "Saúde (%)", 0, 105)
-        self.ax1.plot(self.historico_tempo, self.historico_saude_gem, color=cor_grafico, linewidth=2.5)
+        self.ax1.axhspan(70, 100, color="#10B981", alpha=0.11)
+        self.ax1.axhspan(50, 70, color="#F59E0B", alpha=0.08)
+        self.ax1.axhline(70, color="#10B981", linestyle="--", linewidth=0.9, alpha=0.65)
+        self.ax1.axhline(50, color="#EF4444", linestyle=":", linewidth=0.9, alpha=0.65)
+        if x_t and self.historico_saude_gem:
+            y_s = self.historico_saude_gem
+            self.ax1.fill_between(x_t, 0, y_s, color=cor_grafico, alpha=0.14)
+            self.ax1.plot(x_t, y_s, color=cor_grafico, linewidth=2.4, marker="o", markersize=3.5)
+            self.ax1.plot(x_t[-1], y_s[-1], marker="o", markersize=6.5, color="#FFFFFF", markeredgecolor=cor_grafico, markeredgewidth=2)
+            self.ax1.set_title(f"Atual: {y_s[-1]:.0f}%  |  Mín: {min(y_s):.0f}%  |  Máx: {max(y_s):.0f}%  (Ideal ≥70%)", color="#CBD5E1", fontsize=9.5, pad=4)
+        self.fig1.tight_layout()
         self.canvas1.draw()
 
+        # 2. Dinâmica de Nutrição — Eixo Duplo (pH à esquerda 4–9 | EC à direita 0–3.5 mS/cm)
         self.ax2.clear()
-        self.configurar_estilo_eixo(self.ax2, "pH / EC", 0, 14)
-        self.ax2.plot(self.historico_tempo, self.historico_sinc["ph"]["gem"], color="#38BDF8", label="pH", linewidth=2)
-        self.ax2.plot(self.historico_tempo, self.historico_sinc["ec"]["gem"], color="#FB923C", label="EC", linewidth=2)
-        self.ax2.legend(loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=10)
+        self.ax2_ec.clear()
+        self.configurar_estilo_eixo(self.ax2, "pH", 4.0, 9.0)
+        self.ax2.axhspan(getattr(cfg, "ph_min", 5.5), getattr(cfg, "ph_max", 6.5), color="#10B981", alpha=0.13)
+        self.ax2.axhline(getattr(cfg, "ph_min", 5.5), color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+        self.ax2.axhline(getattr(cfg, "ph_max", 6.5), color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+
+        y_ph = self.historico_sinc["ph"]["real"] if self.modo_hardware_real else self.historico_sinc["ph"]["gem"]
+        y_ec = self.historico_sinc["ec"]["real"] if self.modo_hardware_real else self.historico_sinc["ec"]["gem"]
+
+        self.ax2_ec.set_ylim(0.0, 3.5)
+        self.ax2_ec.set_ylabel("EC (mS/cm)", color="#FB923C", fontsize=9.5, fontweight="bold")
+        self.ax2_ec.tick_params(axis="y", colors="#FB923C", labelsize=9)
+        self.ax2_ec.spines["top"].set_visible(False)
+        self.ax2_ec.spines["left"].set_visible(False)
+        self.ax2_ec.spines["bottom"].set_visible(False)
+        self.ax2_ec.spines["right"].set_color("#FB923C")
+
+        if x_t and y_ph and y_ec:
+            l1, = self.ax2.plot(x_t, y_ph, color="#38BDF8", label=f"pH ({y_ph[-1]:.2f})", linewidth=2.3, marker="o", markersize=3.2)
+            self.ax2.fill_between(x_t, 4.0, y_ph, color="#38BDF8", alpha=0.10)
+            l2, = self.ax2_ec.plot(x_t, y_ec, color="#FB923C", label=f"EC ({y_ec[-1]:.2f} mS)", linewidth=2.2, marker="s", markersize=3.0)
+            self.ax2.legend(handles=[l1, l2], loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=8.5)
+            self.ax2.set_title(f"Meta pH: {cfg.ph_min:.1f}–{cfg.ph_max:.1f}  |  Meta EC: {cfg.ec_min:.1f}–{cfg.ec_max:.1f} mS/cm", color="#CBD5E1", fontsize=9.2, pad=4)
+        self.fig2.tight_layout()
         self.canvas2.draw()
 
+        # 3. Monitoramento Térmico (Ar vs Água + Faixa Ideal + ΔT)
         self.ax3.clear()
-        self.configurar_estilo_eixo(self.ax3, "Temp (°C)", 10, 45)
-        self.ax3.plot(self.historico_tempo, self.historico_sinc["temp_ar"]["gem"], color="#EF4444", label="Ar", linewidth=2)
-        self.ax3.plot(self.historico_tempo, self.historico_sinc["temp_agua"]["gem"], color="#2DD4BF", label="Água", linewidth=2)
-        self.ax3.legend(loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=10)
+        self.configurar_estilo_eixo(self.ax3, "Temp (°C)", 10, 40)
+        t_min, t_max = getattr(cfg, "temperatura_ar_min", 18.0), getattr(cfg, "temperatura_ar_max", 26.0)
+        self.ax3.axhspan(t_min, t_max, color="#10B981", alpha=0.12)
+        self.ax3.axhline(t_min, color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+        self.ax3.axhline(t_max, color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+        y_ar = self.historico_sinc["temp_ar"]["real"] if self.modo_hardware_real else self.historico_sinc["temp_ar"]["gem"]
+        y_ag = self.historico_sinc["temp_agua"]["real"] if self.modo_hardware_real else self.historico_sinc["temp_agua"]["gem"]
+        if x_t and y_ar and y_ag:
+            self.ax3.fill_between(x_t, 10, y_ar, color="#EF4444", alpha=0.08)
+            self.ax3.plot(x_t, y_ar, color="#EF4444", label=f"Ar ({y_ar[-1]:.1f}°C)", linewidth=2.2, marker="o", markersize=3.2)
+            self.ax3.plot(x_t, y_ag, color="#2DD4BF", label=f"Água ({y_ag[-1]:.1f}°C)", linewidth=2.2, marker="s", markersize=3.0)
+            self.ax3.legend(loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=9)
+            dt = abs(y_ar[-1] - y_ag[-1])
+            self.ax3.set_title(f"Ar: {y_ar[-1]:.1f}°C | Água: {y_ag[-1]:.1f}°C | ΔT: {dt:.1f}°C | Meta: {t_min:.0f}–{t_max:.0f}°C", color="#CBD5E1", fontsize=9.5, pad=4)
+        self.fig3.tight_layout()
         self.canvas3.draw()
 
+        # 4. Comparativo de Sincronia (Real vs Gêmeo + Faixa Ideal + Desvio |Δ|)
         p_ativo = self.parametro_sincronia_ativo
         y_gem = self.historico_sinc[p_ativo]["gem"]
         y_real = self.historico_sinc[p_ativo]["real"]
 
-        min_y, max_y, label_y = 0, 100, p_ativo.upper()
-        if p_ativo == "ph": min_y, max_y, label_y = 4, 9, "pH"
-        elif p_ativo == "ec": min_y, max_y, label_y = 0, 3, "EC (mS/cm)"
-        elif p_ativo == "temp_ar": min_y, max_y, label_y = 10, 40, "Temp Ar (°C)"
-        elif p_ativo == "temp_agua": min_y, max_y, label_y = 10, 35, "Temp Água (°C)"
-        elif p_ativo == "umidade": min_y, max_y, label_y = 0, 100, "Umidade (%)"
+        min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 0, 100, p_ativo.upper(), 0, 100, 1, ""
+        if p_ativo == "ph":
+            min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 4, 9, "pH", cfg.ph_min, cfg.ph_max, 2, ""
+        elif p_ativo == "ec":
+            min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 0, 3.5, "EC (mS/cm)", cfg.ec_min, cfg.ec_max, 2, " mS"
+        elif p_ativo == "temp_ar":
+            min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 10, 40, "Temp Ar (°C)", cfg.temperatura_ar_min, cfg.temperatura_ar_max, 1, "°C"
+        elif p_ativo == "temp_agua":
+            min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 10, 35, "Temp Água (°C)", cfg.temperatura_agua_min, cfg.temperatura_agua_max, 1, "°C"
+        elif p_ativo == "umidade":
+            min_y, max_y, label_y, b_min, b_max, dec_s, unid_s = 0, 100, "Umidade (%)", cfg.umidade_ar_min, cfg.umidade_ar_max, 0, "%"
 
         self.ax_sinc.clear()
         self.configurar_estilo_eixo(self.ax_sinc, label_y, min_y, max_y)
-        self.ax_sinc.plot(self.historico_tempo, y_gem, color="#F59E0B", label=f"{label_y} Gêmeo", linewidth=2.2)
-        self.ax_sinc.plot(self.historico_tempo, y_real, color="#38BDF8", label=f"{label_y} ESP32 Real", linewidth=2.2, linestyle="--")
-        self.ax_sinc.legend(loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=10)
+        self.ax_sinc.axhspan(b_min, b_max, color="#10B981", alpha=0.12)
+        self.ax_sinc.axhline(b_min, color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+        self.ax_sinc.axhline(b_max, color="#10B981", linestyle="--", linewidth=0.8, alpha=0.65)
+        if x_t and y_gem and y_real:
+            self.ax_sinc.plot(x_t, y_gem, color="#F59E0B", label=f"Gêmeo ({y_gem[-1]:.{dec_s}f}{unid_s})", linewidth=2.3, marker="o", markersize=3.2)
+            self.ax_sinc.plot(x_t, y_real, color="#38BDF8", label=f"ESP32 ({y_real[-1]:.{dec_s}f}{unid_s})", linewidth=2.3, linestyle="--", marker="s", markersize=3.0)
+            self.ax_sinc.legend(loc="upper right", facecolor="#050B14", edgecolor="#1E293B", labelcolor="#F8FAFC", fontsize=9)
+            erro_s = abs(y_gem[-1] - y_real[-1])
+            self.ax_sinc.set_title(f"Desvio |Δ|: {erro_s:.{dec_s}f}{unid_s}  |  Meta Ideal: {b_min:.{dec_s}f}–{b_max:.{dec_s}f}{unid_s}", color="#CBD5E1", fontsize=9.5, pad=4)
+        self.fig_sinc.tight_layout()
         self.canvas_sinc.draw()
 
     def atualizar_interface(self):

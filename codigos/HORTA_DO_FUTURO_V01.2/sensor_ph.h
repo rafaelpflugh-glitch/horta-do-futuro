@@ -18,7 +18,9 @@ void lerPH() {
         delayMicroseconds(200);
     }
     float leituraMedia = soma / 10.0;
-    float voltagem = leituraMedia * (3.3 / 4095.0);
+    // Divisor resistivo de protecao R2=10k / R3=20k na saida Po do PH-4502C (Vout = Vin * 2/3)
+    // Multiplicamos por 1.5 para reconstruir a tensao real de Po (0..5V) protegendo o ADC1 (<= 3.3V)
+    float voltagem = leituraMedia * (3.3 / 4095.0) * 1.5;
     float valorBase = 7.0 + ((2.5 - voltagem) * 3.5);
 #else
     float valorBase = 6.0;

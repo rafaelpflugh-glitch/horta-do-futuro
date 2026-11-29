@@ -872,12 +872,12 @@ pH Correção: Estável (0.0ml)</div>
         <div class="field-head"><span>Nome da Espécie (ex: TOMATE, COENTRO):</span></div>
         <input id="m-esp-nome" class="ctk-input" type="text" style="width:100%">
       </div>
-      <div class="form-row"><label>pH Ideal (Mín / Máx):</label><div class="pair-inp"><input id="m-esp-ph-min" class="ctk-input inp-xs" type="number" step="0.1" value="5.8"><span>até</span><input id="m-esp-ph-max" class="ctk-input inp-xs" type="number" step="0.1" value="6.5"></div></div>
-      <div class="form-row"><label>EC Ideal (mS/cm):</label><div class="pair-inp"><input id="m-esp-ec-min" class="ctk-input inp-xs" type="number" step="0.1" value="1.2"><span>até</span><input id="m-esp-ec-max" class="ctk-input inp-xs" type="number" step="0.1" value="2.0"></div></div>
-      <div class="form-row"><label>Temp. Ar (°C):</label><div class="pair-inp"><input id="m-esp-tar-min" class="ctk-input inp-xs" type="number" step="0.5" value="18"><span>até</span><input id="m-esp-tar-max" class="ctk-input inp-xs" type="number" step="0.5" value="28"></div></div>
-      <div class="form-row"><label>Temp. Água (°C):</label><div class="pair-inp"><input id="m-esp-tag-min" class="ctk-input inp-xs" type="number" step="0.5" value="18"><span>até</span><input id="m-esp-tag-max" class="ctk-input inp-xs" type="number" step="0.5" value="24"></div></div>
-      <div class="form-row"><label>Umidade Ar (%):</label><div class="pair-inp"><input id="m-esp-umi-min" class="ctk-input inp-xs" type="number" step="1" value="55"><span>até</span><input id="m-esp-umi-max" class="ctk-input inp-xs" type="number" step="1" value="80"></div></div>
-      <div class="form-row"><label>Fotoperíodo (h) / Vol (L):</label><div class="pair-inp"><input id="m-esp-foto" class="ctk-input inp-xs" type="number" step="1" value="16"><span>/</span><input id="m-esp-vol" class="ctk-input inp-xs" type="number" step="0.5" value="10"></div></div>
+      <div class="form-row"><label>pH Ideal (Mín / Máx):</label><div class="range-pair"><input id="m-esp-ph-min" class="ctk-input" type="number" step="0.1" value="5.8"><span style="color:var(--muted);font-size:11px">até</span><input id="m-esp-ph-max" class="ctk-input" type="number" step="0.1" value="6.5"></div></div>
+      <div class="form-row"><label>EC Ideal (mS/cm):</label><div class="range-pair"><input id="m-esp-ec-min" class="ctk-input" type="number" step="0.1" value="1.2"><span style="color:var(--muted);font-size:11px">até</span><input id="m-esp-ec-max" class="ctk-input" type="number" step="0.1" value="2.0"></div></div>
+      <div class="form-row"><label>Temp. Ar (°C):</label><div class="range-pair"><input id="m-esp-tar-min" class="ctk-input" type="number" step="0.5" value="18"><span style="color:var(--muted);font-size:11px">até</span><input id="m-esp-tar-max" class="ctk-input" type="number" step="0.5" value="28"></div></div>
+      <div class="form-row"><label>Temp. Água (°C):</label><div class="range-pair"><input id="m-esp-tag-min" class="ctk-input" type="number" step="0.5" value="18"><span style="color:var(--muted);font-size:11px">até</span><input id="m-esp-tag-max" class="ctk-input" type="number" step="0.5" value="24"></div></div>
+      <div class="form-row"><label>Umidade Ar (%):</label><div class="range-pair"><input id="m-esp-umi-min" class="ctk-input" type="number" step="1" value="55"><span style="color:var(--muted);font-size:11px">até</span><input id="m-esp-umi-max" class="ctk-input" type="number" step="1" value="80"></div></div>
+      <div class="form-row"><label>Fotoperíodo (h) / Vol (L):</label><div class="range-pair"><input id="m-esp-foto" class="ctk-input" type="number" step="1" value="16"><span style="color:var(--muted);font-size:11px">/</span><input id="m-esp-vol" class="ctk-input" type="number" step="0.5" value="10"></div></div>
     </div>
     <div class="btn-grid-2">
       <button class="ctk-btn btn-dark" onclick="fecharModais()">CANCELAR</button>
@@ -966,6 +966,7 @@ function dispararAlertaTelefone(probs, saude){
 function alterarVolumeReservatorio(val){
   const v = Math.max(0.5, Math.min(500, parseFloat(val) || 10.0));
   gem.volume_litros = v;
+  receitaEditando = true;
   $('in-vol-litros').value = v.toFixed(1);
   atualizarInterface();
 }
@@ -974,6 +975,7 @@ let modoHardwareReal = true;
 let demonstracaoAtiva = false;
 let paramSincAtivo = 'ph';
 let minutosSimulados = 0;
+let receitaEditando = false;
 
 const gem = {
   nome_cultivo: "Alface Experimental #01",
@@ -1316,7 +1318,7 @@ function registrarHistorico(){
   if(logsCSV.length > 1000) logsCSV.shift();
 }
 
-function drawPlot(id, series, yMin, yMax){
+function drawPlot(id, series, yMin, yMax, opts = {}){
   const c = $(id);
   if(!c || !c.offsetWidth) return;
   const dpr = window.devicePixelRatio || 1;
@@ -1327,78 +1329,201 @@ function drawPlot(id, series, yMin, yMax){
   ctx.fillStyle = '#050B14';
   ctx.fillRect(0, 0, w, h);
 
-  const pL = 38, pR = 12, pT = 18, pB = 22;
-  const gw = w - pL - pR, gh = h - pT - pB;
-  const yOf = v => pT + gh - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * gh;
+  const hasRight = !!opts.rightAxis;
+  const pL = 42, pR = hasRight ? 42 : 14, pT = 30, pB = 24;
+  const gw = Math.max(40, w - pL - pR), gh = Math.max(40, h - pT - pB);
+  const yOf = (v, mn, mx) => pT + gh - ((Math.max(mn, Math.min(mx, v)) - mn) / Math.max(0.0001, mx - mn)) * gh;
 
+  // Faixa verde translúcida da Meta Ideal (se configurada)
+  if(opts.band && opts.band.min !== undefined && opts.band.max !== undefined){
+    const byTop = yOf(opts.band.max, yMin, yMax);
+    const byBot = yOf(opts.band.min, yMin, yMax);
+    ctx.fillStyle = opts.band.fill || 'rgba(16,185,129,0.13)';
+    ctx.fillRect(pL, byTop, gw, Math.max(1, byBot - byTop));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(16,185,129,0.55)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(pL, byTop); ctx.lineTo(pL + gw, byTop);
+    ctx.moveTo(pL, byBot); ctx.lineTo(pL + gw, byBot);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if(opts.warnBand){
+    const wyTop = yOf(opts.warnBand.max, yMin, yMax);
+    const wyBot = yOf(opts.warnBand.min, yMin, yMax);
+    ctx.fillStyle = 'rgba(245,158,11,0.09)';
+    ctx.fillRect(pL, wyTop, gw, Math.max(1, wyBot - wyTop));
+  }
+
+  // Grade horizontal e vertical
   ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 1;
   ctx.fillStyle = '#94A3B8'; ctx.font = '10px "Segoe UI",sans-serif'; ctx.textAlign = 'right';
+  const decL = (yMax - yMin <= 6) ? 1 : 0;
   for(let i = 0; i <= 4; i++){
     const v = yMin + (yMax - yMin) * (i / 4);
-    const y = yOf(v);
+    const y = yOf(v, yMin, yMax);
     ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pL + gw, y); ctx.stroke();
-    ctx.fillText(v.toFixed(yMax - yMin <= 5 ? 1 : 0), pL - 5, y + 3);
+    ctx.fillText(v.toFixed(decL), pL - 5, y + 3);
   }
-  ctx.beginPath();
-  ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + gh); ctx.lineTo(pL + gw, pT + gh);
-  ctx.stroke();
-
-  series.forEach(s => {
-    const arr = s.data || [];
-    if(!arr.length) return;
-    ctx.beginPath();
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash(s.dashed ? [5, 4] : []);
-    arr.forEach((v, i) => {
-      const x = pL + (arr.length === 1 ? gw / 2 : (i / (arr.length - 1)) * gw);
-      const y = yOf(v);
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    });
-    ctx.stroke();
-    ctx.setLineDash([]);
-  });
-
-  if(series.length > 1){
-    let lx = pL + gw - 6;
-    ctx.font = 'bold 10.5px "Segoe UI",sans-serif';
-    for(let i = series.length - 1; i >= 0; i--){
-      const s = series[i];
-      const tw = ctx.measureText(s.label).width;
-      ctx.fillStyle = '#F8FAFC';
-      ctx.textAlign = 'right';
-      ctx.fillText(s.label, lx, pT + 10);
-      ctx.fillStyle = s.color;
-      ctx.fillRect(lx - tw - 14, pT + 3, 10, 4);
-      lx -= tw + 24;
+  if(hasRight){
+    const rMin = opts.rightAxis.min, rMax = opts.rightAxis.max;
+    const decR = (rMax - rMin <= 6) ? 1 : 0;
+    ctx.fillStyle = opts.rightAxis.color || '#FB923C';
+    ctx.textAlign = 'left';
+    for(let i = 0; i <= 4; i++){
+      const v = rMin + (rMax - rMin) * (i / 4);
+      const y = yOf(v, rMin, rMax);
+      ctx.fillText(v.toFixed(decR), pL + gw + 5, y + 3);
     }
   }
+  // Grade vertical + rótulos X
+  const maxN = Math.max(1, ...series.map(s => (s.data || []).length));
+  ctx.strokeStyle = 'rgba(30,41,59,0.55)';
+  ctx.fillStyle = '#64748B'; ctx.textAlign = 'center';
+  const xMarks = [[0, maxN > 1 ? `-${maxN - 1}` : 'T0'], [0.5, maxN > 2 ? `-${Math.floor((maxN - 1) / 2)}` : ''], [1, 'Agora']];
+  xMarks.forEach(([frac, txt]) => {
+    const x = pL + frac * gw;
+    if(frac > 0 && frac < 1){ ctx.beginPath(); ctx.moveTo(x, pT); ctx.lineTo(x, pT + gh); ctx.stroke(); }
+    if(txt) ctx.fillText(txt, x, pT + gh + 14);
+  });
+
+  // Moldura dos eixos
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + gh); ctx.lineTo(pL + gw, pT + gh);
+  if(hasRight){ ctx.moveTo(pL + gw, pT); ctx.lineTo(pL + gw, pT + gh); }
+  ctx.stroke();
+
+  // Séries: preenchimento degradê + linha + marcadores + ponto atual destacado
+  series.forEach((s, sIdx) => {
+    const arr = s.data || [];
+    if(!arr.length) return;
+    const mn = s.right && hasRight ? opts.rightAxis.min : yMin;
+    const mx = s.right && hasRight ? opts.rightAxis.max : yMax;
+    const pts = arr.map((v, i) => ({
+      x: pL + (arr.length === 1 ? gw / 2 : (i / (arr.length - 1)) * gw),
+      y: yOf(v, mn, mx),
+      v
+    }));
+
+    if(s.fill !== false && sIdx === 0 && pts.length > 1){
+      const grad = ctx.createLinearGradient(0, pT, 0, pT + gh);
+      grad.addColorStop(0, s.color + '44');
+      grad.addColorStop(1, s.color + '05');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pT + gh);
+      pts.forEach(p => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(pts[pts.length - 1].x, pT + gh);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash(s.dashed ? [6, 4] : []);
+    pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Marcadores discretos + destaque no último ponto
+    const passo = Math.max(1, Math.floor(pts.length / 10));
+    pts.forEach((p, i) => {
+      if(i % passo === 0 || i === pts.length - 1){
+        ctx.fillStyle = i === pts.length - 1 ? '#FFFFFF' : s.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, i === pts.length - 1 ? 4 : 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        if(i === pts.length - 1){
+          ctx.strokeStyle = s.color; ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+    });
+  });
+
+  // Barra superior: Estatísticas ao vivo (Atual | Mín | Méd | Máx) + Legenda
+  if(opts.statsText){
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = 'bold 10px "Segoe UI",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(opts.statsText, pL, 14);
+  }
+  let lx = pL + gw;
+  ctx.font = 'bold 10px "Segoe UI",sans-serif';
+  for(let i = series.length - 1; i >= 0; i--){
+    const s = series[i];
+    const lastV = (s.data && s.data.length) ? s.data[s.data.length - 1] : null;
+    const dec = s.dec !== undefined ? s.dec : 1;
+    const txt = lastV !== null ? `${s.label}: ${Number(lastV).toFixed(dec)}${s.unit || ''}` : s.label;
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = '#F8FAFC';
+    ctx.textAlign = 'right';
+    ctx.fillText(txt, lx, 25);
+    ctx.fillStyle = s.color;
+    ctx.fillRect(lx - tw - 13, 19, 9, 4);
+    lx -= tw + 22;
+  }
+}
+
+function statsResumo(arr, dec, unit, metaTxt){
+  if(!arr || !arr.length) return metaTxt || '';
+  const mn = Math.min(...arr), mx = Math.max(...arr);
+  const med = arr.reduce((a, b) => a + b, 0) / arr.length;
+  return `Mín ${mn.toFixed(dec)}${unit} • Méd ${med.toFixed(dec)}${unit} • Máx ${mx.toFixed(dec)}${unit}` + (metaTxt ? ` | ${metaTxt}` : '');
 }
 
 function desenharTodosGraficos(){
   const corSaude = modoHardwareReal ? '#38BDF8' : '#F59E0B';
-  drawPlot('cv-saude', [{ label:'Saúde (%)', data:hist.saude, color:corSaude }], 0, 105);
+  drawPlot('cv-saude', [
+    { label:'Saúde', data:hist.saude, color:corSaude, dec:0, unit:'%' }
+  ], 0, 105, {
+    band:{ min:70, max:100 },
+    warnBand:{ min:50, max:70 },
+    statsText: statsResumo(hist.saude, 0, '%', 'Ideal ≥70%')
+  });
+
+  const sPh = modoHardwareReal ? hist.ph.real : hist.ph.gem;
+  const sEc = modoHardwareReal ? hist.ec.real : hist.ec.gem;
   drawPlot('cv-nutri', [
-    { label:'pH', data:modoHardwareReal ? hist.ph.real : hist.ph.gem, color:'#38BDF8' },
-    { label:'EC', data:modoHardwareReal ? hist.ec.real : hist.ec.gem, color:'#FB923C' }
-  ], 0, 14);
+    { label:'pH', data:sPh, color:'#38BDF8', dec:2, unit:'' },
+    { label:'EC', data:sEc, color:'#FB923C', dec:2, unit:' mS', right:true, fill:false }
+  ], 4.0, 9.0, {
+    band:{ min:gem.ph_min, max:gem.ph_max },
+    rightAxis:{ min:0.0, max:3.5, color:'#FB923C' },
+    statsText: `Meta pH ${gem.ph_min}-${gem.ph_max} | Meta EC ${gem.ec_min}-${gem.ec_max} mS`
+  });
+
+  const sAr = modoHardwareReal ? hist.temp_ar.real : hist.temp_ar.gem;
+  const sAg = modoHardwareReal ? hist.temp_agua.real : hist.temp_agua.gem;
   drawPlot('cv-termico', [
-    { label:'Ar', data:modoHardwareReal ? hist.temp_ar.real : hist.temp_ar.gem, color:'#EF4444' },
-    { label:'Água', data:modoHardwareReal ? hist.temp_agua.real : hist.temp_agua.gem, color:'#2DD4BF' }
-  ], 10, 45);
+    { label:'Ar', data:sAr, color:'#EF4444', dec:1, unit:'°C' },
+    { label:'Água', data:sAg, color:'#2DD4BF', dec:1, unit:'°C', fill:false }
+  ], 10, 40, {
+    band:{ min:gem.temp_ar_min, max:gem.temp_ar_max },
+    statsText: statsResumo(sAr, 1, '°C', `Meta ${gem.temp_ar_min}-${gem.temp_ar_max}°C`)
+  });
 
   const mapa = {
-    ph: { min:4, max:9, lbl:'pH' },
-    ec: { min:0, max:3, lbl:'EC' },
-    temp_ar: { min:10, max:40, lbl:'T.Ar' },
-    temp_agua: { min:10, max:35, lbl:'T.Água' },
-    umidade: { min:0, max:100, lbl:'Umid' }
+    ph: { min:4, max:9, lbl:'pH', dec:2, unit:'', bMin:gem.ph_min, bMax:gem.ph_max },
+    ec: { min:0, max:3.5, lbl:'EC', dec:2, unit:' mS', bMin:gem.ec_min, bMax:gem.ec_max },
+    temp_ar: { min:10, max:40, lbl:'T.Ar', dec:1, unit:'°C', bMin:gem.temp_ar_min, bMax:gem.temp_ar_max },
+    temp_agua: { min:10, max:35, lbl:'T.Água', dec:1, unit:'°C', bMin:gem.temp_agua_min, bMax:gem.temp_agua_max },
+    umidade: { min:0, max:100, lbl:'Umid', dec:0, unit:'%', bMin:gem.umidade_min, bMax:gem.umidade_max }
   };
   const m = mapa[paramSincAtivo];
+  const gArr = hist[paramSincAtivo].gem, rArr = hist[paramSincAtivo].real;
+  const erro = (gArr.length && rArr.length) ? Math.abs(gArr[gArr.length - 1] - rArr[rArr.length - 1]) : 0;
   drawPlot('cv-sinc', [
-    { label: m.lbl + ' Gêmeo', data: hist[paramSincAtivo].gem, color:'#F59E0B' },
-    { label: m.lbl + ' ESP32', data: hist[paramSincAtivo].real, color:'#38BDF8', dashed:true }
-  ], m.min, m.max);
+    { label: 'Gêmeo', data: gArr, color:'#F59E0B', dec:m.dec, unit:m.unit },
+    { label: 'ESP32', data: rArr, color:'#38BDF8', dashed:true, dec:m.dec, unit:m.unit, fill:false }
+  ], m.min, m.max, {
+    band:{ min:m.bMin, max:m.bMax },
+    statsText: `Desvio |Δ|: ${erro.toFixed(m.dec)}${m.unit} | Meta: ${m.bMin}-${m.bMax}${m.unit}`
+  });
 }
 
 async function enviarComandoESP32(pacote, logMsg){
@@ -1455,6 +1580,7 @@ function popularDropdowns(){
 function carregarCultivoSalvo(nome){
   const c = cultivosSalvos[nome];
   if(!c) return;
+  receitaEditando = true;
   Object.assign(gem, c, { nome_cultivo:nome });
   $('in-nome-cultivo').value = nome;
   $('sel-especie').value = c.cultura;
@@ -1502,6 +1628,7 @@ function excluirEspecieCustom(){
 function selecionarEspecie(espNome){
   const base = ESPECIES_BASE[espNome];
   if(!base) return;
+  receitaEditando = true;
   Object.assign(gem, base, { cultura:espNome });
   $('in-vol-litros').value = Number(gem.volume_litros || 10.0).toFixed(1);
   diagnosticarSimulador(0);
@@ -1510,6 +1637,7 @@ function selecionarEspecie(espNome){
 }
 
 function novoCultivoLimpo(){
+  receitaEditando = true;
   $('in-nome-cultivo').value = 'Novo Cultivo #01';
   selecionarEspecie('ALFACE');
   mudarFase('VEGETATIVO');
@@ -1517,6 +1645,7 @@ function novoCultivoLimpo(){
 }
 
 function mudarFase(novaFase){
+  receitaEditando = true;
   gem.fase = novaFase;
   if(novaFase === 'MUDA'){ gem.fotoperiodo = 14; gem.ec_min = 0.6; gem.ec_max = 1.0; gem.umidade_min = 65; gem.umidade_max = 85; }
   else if(novaFase === 'FLORACAO'){ gem.fotoperiodo = 12; gem.ec_min = 1.4; gem.ec_max = 2.2; gem.umidade_min = 50; gem.umidade_max = 70; }
@@ -1546,17 +1675,21 @@ function fecharModais(){
 }
 
 function salvarModalAutomacao(){
-  gem.fotoperiodo = Math.max(0, Math.min(24, parseFloat($('m-foto').value) || 18));
-  gem.inicio_luz = Math.max(0, Math.min(23, parseInt($('m-hora').value, 10) || 6));
-  gem.inicio_minuto = Math.max(0, Math.min(59, parseInt($('m-min').value, 10) || 0));
-  gem.bomba_on = Math.max(1, parseInt($('m-bon').value, 10) || 15);
-  gem.bomba_off = Math.max(0, parseInt($('m-boff').value, 10) || 45);
+  const numF = (id, def) => { const v = parseFloat($(id).value); return Number.isNaN(v) ? def : v; };
+  const numI = (id, def) => { const v = parseInt($(id).value, 10); return Number.isNaN(v) ? def : v; };
+  receitaEditando = true;
+  gem.fotoperiodo = Math.max(0, Math.min(24, numF('m-foto', 16)));
+  gem.inicio_luz = Math.max(0, Math.min(23, numI('m-hora', 6)));
+  gem.inicio_minuto = Math.max(0, Math.min(59, numI('m-min', 0)));
+  gem.bomba_on = Math.max(1, numI('m-bon', 15));
+  gem.bomba_off = Math.max(0, numI('m-boff', 15));
   fecharModais();
   diagnosticarSimulador(0);
   atualizarInterface();
 }
 
 function salvarModalMetas(){
+  receitaEditando = true;
   gem.ph_min = parseFloat($('m-ph-min').value); gem.ph_max = parseFloat($('m-ph-max').value);
   gem.ec_min = parseFloat($('m-ec-min').value); gem.ec_max = parseFloat($('m-ec-max').value);
   gem.temp_ar_min = parseFloat($('m-tar-min').value); gem.temp_ar_max = parseFloat($('m-tar-max').value);
@@ -1629,6 +1762,7 @@ function salvarReceitaLocal(){
 }
 
 function sincronizarReceitaESP32(){
+  receitaEditando = false;
   gem.cultura = $('sel-especie').value || 'ALFACE';
   gem.volume_litros = Math.max(0.5, Math.min(500, parseFloat($('in-vol-litros').value) || 10.0));
   enviarComandoESP32({
@@ -1691,13 +1825,19 @@ function exportarLogsCSV(){
 function aplicarTelemetriaESP32(d){
   ultimoEsp = { ...ultimoEsp, ...d };
   if(!receitaSincronizadaInicial || modoHardwareReal){
+    const sincronizarReceita = !receitaSincronizadaInicial || !receitaEditando;
     receitaSincronizadaInicial = true;
-    ['cultura','fase','ph_min','ph_max','ec_min','ec_max','temp_ar_min','temp_ar_max','temp_agua_min','temp_agua_max','umidade_min','umidade_max','fotoperiodo','inicio_luz','inicio_minuto','bomba_on','bomba_off','volume_litros','modo_luz','modo_exaustor','modo_bomba_agua','offset_ph','fator_ec'].forEach(k => {
+    if(sincronizarReceita){
+      ['cultura','fase','ph_min','ph_max','ec_min','ec_max','temp_ar_min','temp_ar_max','temp_agua_min','temp_agua_max','umidade_min','umidade_max','fotoperiodo','inicio_luz','inicio_minuto','bomba_on','bomba_off','volume_litros'].forEach(k => {
+        if(d[k] !== undefined) gem[k] = d[k];
+      });
+      if(d.volume_litros !== undefined && document.activeElement !== $('in-vol-litros')) $('in-vol-litros').value = Number(d.volume_litros).toFixed(1);
+    }
+    ['modo_luz','modo_exaustor','modo_bomba_agua','offset_ph','fator_ec'].forEach(k => {
       if(d[k] !== undefined) gem[k] = d[k];
     });
     if(document.activeElement !== $('in-off-ph')) $('in-off-ph').value = Number(d.offset_ph ?? 0).toFixed(1);
     if(document.activeElement !== $('in-fat-ec')) $('in-fat-ec').value = Number(d.fator_ec ?? 1).toFixed(2);
-    if(d.volume_litros !== undefined && document.activeElement !== $('in-vol-litros')) $('in-vol-litros').value = Number(d.volume_litros).toFixed(1);
   }
   if(modoHardwareReal){
     ['temperatura_ar','umidade_ar','temperatura_agua','ph','ec','nivel_agua','saude','dia_cultivo','luz','exaustor','bomba_agua','bomba_ar'].forEach(k => {

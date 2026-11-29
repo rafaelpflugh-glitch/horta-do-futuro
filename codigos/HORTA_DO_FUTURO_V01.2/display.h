@@ -418,33 +418,41 @@ void renderizarSistema() {
 // TELA DE ZOOM DO GRÁFICO (HISTÓRICO REAL)
 //=================================================
 void renderizarGraficoZoom(bool completo) {
-    String titulo = "ZOOM: TEMPERATURA AR";
+    String titulo = "ZOOM: TEMP AR";
     float vMin = 10.0, vMax = 40.0;
+    float metaMin = cultivoAtual.temperaturaMin, metaMax = cultivoAtual.temperaturaMax;
     float* buffer = histTempAr;
     float atual = ambiente.temperaturaAr;
-    String unid = " C";
+    String unid = "C";
+    int casas = 1;
     uint16_t corLinha = COR_AZUL;
 
     if (graficoSelecionado == 1) {
         titulo = "ZOOM: UMIDADE AR";
         vMin = 20.0; vMax = 100.0;
+        metaMin = cultivoAtual.umidadeMin; metaMax = cultivoAtual.umidadeMax;
         buffer = histUmidAr;
         atual = ambiente.umidadeAr;
-        unid = " %";
+        unid = "%";
+        casas = 0;
         corLinha = COR_VERDE;
     } else if (graficoSelecionado == 2) {
         titulo = "ZOOM: HISTORICO pH";
         vMin = 4.0; vMax = 9.0;
+        metaMin = cultivoAtual.phMin; metaMax = cultivoAtual.phMax;
         buffer = histPH;
         atual = solucao.ph;
         unid = "";
+        casas = 2;
         corLinha = COR_VERDE;
     } else if (graficoSelecionado == 3) {
         titulo = "ZOOM: HISTORICO EC";
-        vMin = 0.0; vMax = 3.0;
+        vMin = 0.0; vMax = 3.5;
+        metaMin = cultivoAtual.ecMin; metaMax = cultivoAtual.ecMax;
         buffer = histEC;
         atual = solucao.ec;
-        unid = " mS";
+        unid = "mS";
+        casas = 2;
         corLinha = COR_AVISO;
     }
 
@@ -454,36 +462,73 @@ void renderizarGraficoZoom(bool completo) {
         tft.drawString(titulo, 12, 8, 2);
         desenharBotao(235, 5, 75, 26, "VOLTAR", COR_AZUL, COR_TEXTO);
         tft.drawFastHLine(10, 35, 300, COR_BORDA);
-        tft.drawRect(12, 42, 296, 156, COR_BORDA);
+        tft.drawRect(12, 42, 296, 158, COR_BORDA);
     }
 
-    tft.fillRect(14, 44, 292, 152, COR_CARD);
-
-    tft.setTextColor(COR_TEXTO, COR_CARD);
-    tft.drawString("Atual: " + String(atual, 1) + unid + " (Toque no grafico p/ trocar)", 22, 50, 1);
-
-    // Linhas de grade horizontais
-    tft.drawFastHLine(24, 75, 270, COR_BORDA);
-    tft.drawFastHLine(24, 130, 270, COR_BORDA);
-    tft.drawFastHLine(24, 180, 270, COR_BORDA);
+    tft.fillRect(14, 44, 292, 154, COR_CARD);
 
     int n = totalPontosHistorico;
+    float rMin = atual, rMax = atual;
+    for (int i = 0; i < n; i++) {
+        if (buffer[i] < rMin) rMin = buffer[i];
+        if (buffer[i] > rMax) rMax = buffer[i];
+    }
+
+    // Cabeçalho estatístico ao vivo (Atual, Mín, Máx e Meta Ideal)
+    tft.setTextColor(COR_TEXTO, COR_CARD);
+    tft.drawString("At:" + String(atual, casas) + unid + " Min:" + String(rMin, casas) + " Max:" + String(rMax, casas), 18, 48, 1);
+    tft.setTextColor(COR_VERDE, COR_CARD);
+    tft.drawString("Meta:" + String(metaMin, casas) + "-" + String(metaMax, casas) + unid, 210, 48, 1);
+
+    // Área de plotagem com eixo Y numerado à esquerda
+    const int gx = 48, gw = 250, gyTop = 66, gyBot = 180, gh = 114;
+    auto mapY = [&](float val) -> int {
+        float c = constrain(val, vMin, vMax);
+        return gyBot - (int)(((c - vMin) / (vMax - vMin)) * (float)gh);
+    };
+
+    // Grade horizontal + valores no eixo Y
+    float vMid = (vMin + vMax) * 0.5f;
+    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+    tft.drawString(String(vMax, casas), 18, gyTop - 4, 1);
+    tft.drawString(String(vMid, casas), 18, (gyTop + gyBot) / 2 - 4, 1);
+    tft.drawString(String(vMin, casas), 18, gyBot - 4, 1);
+
+    tft.drawFastHLine(gx, gyTop, gw, COR_BORDA);
+    tft.drawFastHLine(gx, (gyTop + gyBot) / 2, gw, COR_BORDA);
+    tft.drawFastHLine(gx, gyBot, gw, COR_BORDA);
+    tft.drawFastVLine(gx, gyTop, gh, COR_BORDA);
+
+    // Linhas tracejadas verdes indicando a faixa ideal da cultura ativa
+    int yMetaMax = mapY(metaMax);
+    int yMetaMin = mapY(metaMin);
+    for (int dx = gx; dx < gx + gw; dx += 6) {
+        tft.drawFastHLine(dx, yMetaMax, 3, COR_VERDE);
+        tft.drawFastHLine(dx, yMetaMin, 3, COR_VERDE);
+    }
+
     if (n < 2) {
-        int yMeio = 130;
-        tft.drawFastHLine(25, yMeio, 260, corLinha);
+        int yAtual = mapY(atual);
+        tft.drawFastHLine(gx + 2, yAtual, gw - 4, corLinha);
+        tft.fillCircle(gx + gw / 2, yAtual, 3, COR_TEXTO);
     } else {
+        float passoX = (float)(gw - 8) / (float)(n - 1);
         for (int i = 0; i < n - 1; i++) {
-            int x1 = 25 + (i * 10);
-            int x2 = 25 + ((i + 1) * 10);
-            float val1 = constrain(buffer[i], vMin, vMax);
-            float val2 = constrain(buffer[i + 1], vMin, vMax);
-            int y1 = 180 - (int)(((val1 - vMin) / (vMax - vMin)) * 105.0);
-            int y2 = 180 - (int)(((val2 - vMin) / (vMax - vMin)) * 105.0);
+            int x1 = gx + 4 + (int)(i * passoX);
+            int x2 = gx + 4 + (int)((i + 1) * passoX);
+            int y1 = mapY(buffer[i]);
+            int y2 = mapY(buffer[i + 1]);
             tft.drawLine(x1, y1, x2, y2, corLinha);
             tft.drawLine(x1, y1 + 1, x2, y2 + 1, corLinha);
-            tft.fillCircle(x2, y2, 2, COR_TEXTO);
+            tft.fillCircle(x2, y2, 2, corLinha);
         }
+        int xUlt = gx + 4 + (int)((n - 1) * passoX);
+        int yUlt = mapY(buffer[n - 1]);
+        tft.fillCircle(xUlt, yUlt, 4, COR_TEXTO);
+        tft.drawCircle(xUlt, yUlt, 5, corLinha);
     }
+    tft.setTextColor(COR_SUBTEXTO, COR_CARD);
+    tft.drawString("Toque no grafico para alternar variavel", 52, 186, 1);
 }
 
 //=================================================

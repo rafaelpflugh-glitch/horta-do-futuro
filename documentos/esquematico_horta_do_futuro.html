@@ -147,9 +147,16 @@
     svg.schematic { width: 287mm; height: 199mm; }
     .doc-sheet { margin: 0; height: 199mm; }
   }
+  body.anexo-only { background: #ffffff; padding: 0; gap: 0; }
+  body.anexo-only .toolbar, body.anexo-only .page:nth-of-type(2) { display: none !important; }
+  body.anexo-only .page { max-width: none; width: 100vw; box-shadow: none; margin: 0; }
+  body.anexo-only svg.schematic { width: 100vw; height: auto; }
 </style>
 </head>
 <body>
+<script>
+  if (location.search.indexOf('anexo=1') !== -1) document.body.classList.add('anexo-only');
+</script>
 
 <div class="toolbar">
   <div class="toolbar-info">
@@ -283,7 +290,7 @@
   <polyline points="208,116 232,116 232,40 1196,40 1196,522 1170,522" fill="none" stroke="#991b1b" stroke-width="2.3"/>
   <polyline points="1196,522 1196,678 1170,678" fill="none" stroke="#991b1b" stroke-width="2.3"/>
   <circle cx="1196" cy="522" r="3.4" fill="#991b1b"/>
-  <text x="1058" y="35" fill="#991b1b" font-size="9.5" font-weight="800">FASE 127 VCA (APÓS DR 30 mA)</text>
+  <text x="1058" y="35" fill="#991b1b" font-size="9.5" font-weight="800">FASE 127 VCA (APÓS DDR 10 mA)</text>
 
   <polyline points="208,142 222,142 222,28 1418,28 1418,708 1384,708" fill="none" stroke="#1d4ed8" stroke-width="2.1"/>
   <polyline points="1418,556 1384,556" fill="none" stroke="#1d4ed8" stroke-width="2.1"/>
@@ -312,9 +319,9 @@
   <line x1="102" y1="116" x2="124" y2="116" stroke="#991b1b" stroke-width="2.2"/>
   <line x1="102" y1="142" x2="124" y2="142" stroke="#1d4ed8" stroke-width="2"/>
 
-  <!-- Símbolo Disjuntor + DR 30mA (F1) -->
+  <!-- Símbolo DDR Mitsubishi NV-L22AZC 20A / 10mA (F1) -->
   <rect x="124" y="96" width="84" height="66" fill="#fff5f5" stroke="#840000" stroke-width="1.6"/>
-  <text x="166" y="109" fill="#840000" font-size="9" font-weight="800" text-anchor="middle">F1: DR 30mA</text>
+  <text x="166" y="109" fill="#840000" font-size="8.2" font-weight="800" text-anchor="middle">F1: DDR 10mA</text>
   <!-- Símbolo chave disjuntor nos dois polos -->
   <line x1="124" y1="116" x2="146" y2="116" stroke="#991b1b" stroke-width="1.8"/>
   <line x1="146" y1="116" x2="178" y2="109" stroke="#991b1b" stroke-width="1.8"/>
@@ -325,7 +332,7 @@
   <circle cx="180" cy="142" r="2.2" fill="#1d4ed8"/>
   <line x1="180" y1="142" x2="208" y2="142" stroke="#1d4ed8" stroke-width="1.8"/>
   <line x1="162" y1="113" x2="162" y2="139" stroke="#475569" stroke-width="1" stroke-dasharray="2,2"/>
-  <text x="166" y="156" fill="#000000" font-size="8.2" font-weight="700" text-anchor="middle">+ Disj. 10A</text>
+  <text x="166" y="156" fill="#000000" font-size="7.5" font-weight="700" text-anchor="middle">NV-L22AZC 20A</text>
 
   <!-- Derivação AC para PS1 e PS2 -->
   <line x1="232" y1="116" x2="254" y2="116" stroke="#991b1b" stroke-width="1.8"/>
@@ -344,10 +351,10 @@
   <text x="348" y="119" fill="#dc2626" font-size="8" font-weight="800" text-anchor="end">+5V</text>
   <text x="348" y="145" fill="#000000" font-size="8" font-weight="800" text-anchor="end">0V</text>
 
-  <!-- PS2: Fonte 12V >= 1A -->
+  <!-- PS2: Fonte 12V / 2A -->
   <rect x="254" y="176" width="100" height="62" fill="#ffffc2" stroke="#840000" stroke-width="1.6"/>
   <text x="304" y="191" fill="#840000" font-size="9.5" font-weight="800" text-anchor="middle">PS2 — FONTE 12V</text>
-  <text x="304" y="205" fill="#6b21a8" font-size="8.6" font-weight="800" text-anchor="middle">127 VCA → 12V / 1A</text>
+  <text x="304" y="205" fill="#6b21a8" font-size="8.6" font-weight="800" text-anchor="middle">127 VCA → 12V / 2A</text>
   <text x="260" y="199" fill="#991b1b" font-size="7.8" font-weight="700">F</text>
   <text x="260" y="225" fill="#1d4ed8" font-size="7.8" font-weight="700">N</text>
   <text x="348" y="199" fill="#7e22ce" font-size="8" font-weight="800" text-anchor="end">+12V</text>
@@ -595,7 +602,7 @@
   <text x="1042" y="610" fill="#64748b" font-size="7.5" font-weight="800" text-anchor="middle">K1.2</text>
   <text x="1126" y="610" fill="#64748b" font-size="8.2" font-weight="700" text-anchor="middle">RESERVA (NC)</text>
 
-  <!-- Relé 3 (Lâmpada Grow 110V~) -->
+  <!-- Relé 3 (Lâmpada Grow 127 VCA) -->
   <text x="966" y="688" fill="#9a3412" font-size="8.5" font-weight="800">IN3</text>
   <use href="#sym-opto" x="992" y="677"/>
   <rect x="1026" y="677" width="32" height="16" fill="#ffffff" stroke="#840000" stroke-width="1.2"/>
@@ -660,10 +667,10 @@
   <!-- Símbolo Fan (motor CC + hélices) -->
   <circle cx="1264" cy="784" r="16" fill="#ffffff" stroke="#7e22ce" stroke-width="1.6"/>
   <text x="1264" y="788" fill="#6b21a8" font-size="10.5" font-weight="800" text-anchor="middle">M=</text>
-  <text x="1286" y="766" fill="#6b21a8" font-size="9" font-weight="800">M2: FANS 12 VCC</text>
-  <text x="1286" y="779" fill="#000000" font-size="8" font-weight="700">Exaustor Climático</text>
+  <text x="1286" y="766" fill="#6b21a8" font-size="8.8" font-weight="800">M2: 2x FANS 12 VCC</text>
+  <text x="1286" y="779" fill="#000000" font-size="7.8" font-weight="700">Insuflação + Exaustão</text>
   <text x="1286" y="792" fill="#475569" font-size="7.6">Histerese -2°C / -5%</text>
-  <text x="1286" y="805" fill="#7e22ce" font-size="7.6" font-weight="700">Fonte 12V Isolada</text>
+  <text x="1286" y="805" fill="#7e22ce" font-size="7.6" font-weight="700">Fonte 12V/2A Isolada</text>
   <use href="#sym-gnd12" x="1404" y="884"/>
 
   <!-- ==================== RODAPÉ: LEGENDA + CARIMBO OFICIAL ABNT ==================== -->
@@ -687,11 +694,11 @@
   <line x1="338" y1="900" x2="338" y2="988" stroke="#840000" stroke-width="1.2"/>
   <g font-size="8.4" fill="#1e293b">
     <text x="348" y="916" fill="#840000" font-size="9.5" font-weight="800">LEGENDA DAS PARTES DO CIRCUITO (VER TABELA COMPLETA NA FOLHA 02/02):</text>
-    <text x="348" y="931"><tspan font-weight="800">B1 Alimentação:</tspan> Rede 127 VCA / 60 Hz → DR 30 mA + Disj. 10 A → PS1 (5 VCC/2 A) e PS2 (12 VCC/1 A isolada).</text>
+    <text x="348" y="931"><tspan font-weight="800">B1 Alimentação:</tspan> Rede 127 VCA / 60 Hz → DDR Mitsubishi NV-L22AZC (20 A / 10 mA) → PS1 (5 VCC/2 A) e PS2 (12 VCC/2 A isolada).</text>
     <text x="348" y="944"><tspan font-weight="800">B2 Sensores:</tspan> DHT22 (GPIO4), DS18B20 + R1 4,7kΩ (GPIO13), Boia S1 (GPIO32), Sonda pH BNC→PH-4502C→R2/R3 (GPIO34), EC (GPIO35).</text>
     <text x="348" y="957"><tspan font-weight="800">B3/B4 Núcleo:</tspan> ESP32 DevKit V1 (ADC1 sem conflito Wi-Fi; NVS) + RTC DS3231/CR2032 em I²C (GPIO 21/22).</text>
     <text x="348" y="970"><tspan font-weight="800">B5 IHM/Logs:</tspan> Display TFT 2.8" ST7789 (TPM408-2.8) + Touch XPT2046 + MicroSD em VSPI (18/19/23, CS=5/33/15).</text>
-    <text x="348" y="983"><tspan font-weight="800">B6 Potência:</tspan> 4 Relés Optoacoplados (Low-Trigger, Safe-Boot): K1.1 Bomba 127 VCA (Cascata), K1.2 Reserva, K1.3 Grow 127 VCA, K1.4 Fans 12 VCC.</text>
+    <text x="348" y="983"><tspan font-weight="800">B6 Potência:</tspan> 4 Relés Optoacoplados (Low-Trigger, Safe-Boot): K1.1 Bomba 127 VCA (Cascata), K1.2 Reserva, K1.3 Grow 127 VCA, K1.4 2x Fans 12 VCC.</text>
   </g>
 
   <!-- Carimbo Técnico ABNT (Direita) -->
@@ -778,9 +785,9 @@
             <tr><td><strong>DS1</strong></td><td>TFT 2.8" TPM408-2.8</td><td>ST7789 + XPT2046 + MicroSD</td></tr>
             <tr><td><strong>R1 / R2 / R3</strong></td><td>Resistores 1/4 W</td><td>R1=4,7 kΩ | R2=10 kΩ | R3=20 kΩ</td></tr>
             <tr><td><strong>K1</strong></td><td>Módulo 4 Relés 5 VCC</td><td>Optoacoplado, Low-Trigger, 10 A / 250 VCA</td></tr>
-            <tr><td><strong>F1</strong></td><td>Proteção 127 VCA</td><td>DR 30 mA + Disjuntor Termomagnético 10 A</td></tr>
-            <tr><td><strong>PS1 / PS2</strong></td><td>Fontes Chaveadas</td><td>PS1: 5 VCC ≥ 2 A | PS2: 12 VCC ≥ 1 A</td></tr>
-            <tr><td><strong>M1 / LA1 / M2</strong></td><td>Cargas Reais</td><td>Bomba 127 VCA / Grow 127 VCA / Fans 12 VCC</td></tr>
+            <tr><td><strong>F1</strong></td><td>Proteção 127 VCA (DDR)</td><td>Mitsubishi Electric NV-L22AZC (2P, 20 A, IΔn = 10 mA)</td></tr>
+            <tr><td><strong>PS1 / PS2</strong></td><td>Fontes Chaveadas</td><td>PS1: 5 VCC / 2 A | PS2: 12 VCC / 2 A (Isolada)</td></tr>
+            <tr><td><strong>M1 / LA1 / M2</strong></td><td>Cargas Reais</td><td>Bomba 127 VCA / Grow 127 VCA / 2x Fans 12 VCC (Insufl. + Exaust.)</td></tr>
           </tbody>
         </table>
 
@@ -788,8 +795,8 @@
         <div class="notes-box">
           <ul>
             <li><strong>ADC1 Exclusivo (GPIOs 34 e 35):</strong> no ESP32 o ADC2 conflita com o transceptor Wi-Fi; por isso os canais analógicos de pH e EC utilizam exclusivamente o ADC1.</li>
-            <li><strong>Divisor Resistivo do pH (R2=10 kΩ / R3=20 kΩ):</strong> atenua a excursão máxima de 5 VCC do módulo PH-4502C para ≤ 3,33 VCC no GPIO 34 (com o divisor montado, aplicar fator 1,5 em <code>sensor_ph.h</code> + ajuste fino via <code>offsetPH</code>).</li>
-            <li><strong>Segurança Elétrica (NBR 5410):</strong> todo o estágio em 127 VCA / 60 Hz (J_AC, F1, Relés 1 e 3) deve permanecer confinado em invólucro isolado (IP65) com aterramento PE e proteção diferencial residual DR 30 mA.</li>
+            <li><strong>Divisor Resistivo do pH (R2=10 kΩ / R3=20 kΩ):</strong> atenua a excursão máxima de 5 VCC do módulo PH-4502C para ≤ 3,33 VCC no GPIO 34 (fator <code>* 1.5</code> já aplicado em <code>sensor_ph.h</code> + ajuste fino via <code>offsetPH</code>).</li>
+            <li><strong>Segurança Elétrica (NBR 5410):</strong> todo o estágio em 127 VCA / 60 Hz (J_AC, F1, Relés 1 e 3) é protegido pelo DDR bipolar Mitsubishi NV-L22AZC (20 A, alta sensibilidade IΔn = 10 mA, disparo ≤ 0,1 s) com aterramento PE.</li>
             <li><strong>Isolamento Galvânico de Fontes:</strong> os contatos do Relé 4 comutam exclusivamente +12 VCC provenientes da fonte dedicada PS2, mantendo o circuito dos Fans galvanicamente isolado da rede 127 VCA.</li>
             <li><strong>RTC DS3231 (módulo ZS-042):</strong> ao utilizar célula primária CR2032 (3 V não-recarregável), remover o resistor de carga (200 Ω) da placa para evitar sobrecarga da bateria.</li>
           </ul>

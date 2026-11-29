@@ -16,14 +16,14 @@ O firmware executa um laço principal **não-bloqueante**:
    - Atualiza data/hora via RTC DS3231 (com incremento automático de `diaCultivo` à meia-noite e gravação na NVS);
    - Lê todos os sensores (DHT22, DS18B20, boia magnética com debounce, pH e EC);
    - Executa o **Motor de Diagnóstico Unificado** (cálculo do Índice de Saúde e alertas);
-   - Executa o **Controlador de Automação DWC** (iluminação, exaustor com histerese, bomba de ar e bomba de água);
+   - Executa o **Controlador de Automação DWC** (iluminação, exaustor com histerese e bomba submersa em cascata com corte anti-seco);
    - Registra ponto no histórico circular (gráficos do TFT e Web App), atualiza o TFT, envia telemetria JSON pela USB e grava no Cartão MicroSD (`/telemetria.csv`).
 
 ---
 
 ## 2. CONFIABILIDADE E FILTRAGEM DE SENSORES
 
-- **Boia Magnética (`sensor_nivel.h`):** implementa **debounce de 3 leituras consecutivas** (6 segundos no ciclo de 2 s). Oscilações momentâneas causadas pelas bolhas da pedra porosa no DWC são ignoradas, evitando desligamento falso das bombas.
+- **Boia Magnética (`sensor_nivel.h`):** implementa **debounce de 3 leituras consecutivas** (6 segundos no ciclo de 2 s). Oscilações momentâneas causadas pelas ondulações do retorno em cascata no DWC são ignoradas, evitando desligamento falso da bomba.
 - **Detecção de Sensor Offline (`sensor_temperatura.h`):**
   - **DHT22:** valida `!isnan`, temperatura entre `-10 °C` e `80 °C` e umidade entre `0%` e `100%`. Após **3 falhas consecutivas**, marca `dhtOnline = false` e gera alerta `[DHT22 Offline]`.
   - **DS18B20:** descarta leituras de erro (`-127 °C` desconectado ou `85 °C` reset de energia). Após **3 falhas consecutivas**, marca `ds18Online = false` e gera alerta `[DS18B20 Offline]`.
