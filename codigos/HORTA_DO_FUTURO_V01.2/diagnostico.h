@@ -5,6 +5,11 @@
 #include "dados.h"
 #include "cultivo.h"
 
+/*
+ * diagnostico.h - Calculo do Indice de Saude Biologica (0 a 100%) e lista de alertas
+ * Compara as leituras atuais dos sensores com as faixas ideais de cultivoAtual.
+ * A mesma matriz de pesos e usada no ESP32, no Web App (web_ui.h) e no Python (horta.py).
+ */
 void limparAlertas() {
     alertas.phBaixo = false;
     alertas.phAlto = false;

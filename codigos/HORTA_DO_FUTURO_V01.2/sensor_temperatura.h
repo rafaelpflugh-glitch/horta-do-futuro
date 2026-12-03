@@ -7,6 +7,11 @@
 #include "config.h"
 #include "dados.h"
 
+/*
+ * sensor_temperatura.h - Leitura do DHT22 (ar, GPIO 4) e DS18B20 (agua, GPIO 13 via 1-Wire)
+ * O DS18B20 usa resistor pull-up externo de 4,7k (ou 2x10k em paralelo) para 3,3V.
+ * Apos 3 leituras invalidas seguidas, o sensor e marcado como offline no diagnostico.
+ */
 #define TIPO_DHT DHT22
 
 DHT dht(PINO_DHT, TIPO_DHT);

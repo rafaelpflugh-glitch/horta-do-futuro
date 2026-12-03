@@ -8,6 +8,11 @@
 #include "dados.h"
 #include "rtc.h"
 
+/*
+ * memoria_sd.h - Gravacao autonoma do historico no cartao MicroSD (/telemetria.csv)
+ * Usa o slot integrado na placa do display TFT no barramento VSPI (CS no GPIO 15).
+ * Se o cartao nao estiver inserido, sdPronto fica false e o resto do sistema segue normal.
+ */
 void iniciarMemoria() {
     if (SD.begin(SD_CS)) {
         sdPronto = true;

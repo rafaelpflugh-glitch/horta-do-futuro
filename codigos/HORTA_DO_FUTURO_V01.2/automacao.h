@@ -7,6 +7,13 @@
 #include "cultivo.h"
 #include "rtc.h"
 
+/*
+ * automacao.h - Controle dos 4 reles optoacoplados (Low-Trigger: LOW liga, HIGH desliga)
+ * Rele 1 (GPIO 14): Bomba submersa 127 VCA (recirculacao e oxigenacao em cascata)
+ * Rele 2 (GPIO 16): Canal reserva (mantido em HIGH / desligado)
+ * Rele 3 (GPIO 17): Lampada LED Grow 127 VCA (fotoperiodo via RTC)
+ * Rele 4 (GPIO 27): 2x Fans 12 VCC isolados (insuflacao + exaustao com histerese)
+ */
 void iniciarAutomacao() {
     // Define HIGH antes de OUTPUT para evitar pulso espúrio nos relés Low-Trigger no boot
     digitalWrite(RELE_LUZ, HIGH);
